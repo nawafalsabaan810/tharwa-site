@@ -26,7 +26,7 @@ const db={
   doc(p){const [t,id]=p.split('/'),where=t+'?id=eq.'+encodeURIComponent(id);return{
     async get(){return snap(t==='site'||admin?await rest(where+'&select=data'):[])},
     // visitors may only add new rows; team members with the right permission may also overwrite
-    async set(data){const need=t==='site'?(id==='form'?'form.edit':'content.edit'):t+'.manage';await rest(t,{method:'POST',body:{id,data},headers:{Prefer:access?.permissions.includes(need)?'resolution=merge-duplicates,return=minimal':'return=minimal'}})},
+    async set(data){const need=t==='site'?(id==='form'?'form.edit':'content.edit'):t==='designs'?'studio.use':t+'.manage';await rest(t,{method:'POST',body:{id,data},headers:{Prefer:access?.permissions.includes(need)?'resolution=merge-duplicates,return=minimal':'return=minimal'}})},
     async delete(){await rest(where,{method:'DELETE'})}
   }},
   collection(t){return{async get(){const rows=await rest(t+'?select=id,data&order=created_at.desc');return{docs:rows.map(r=>({id:r.id,data:()=>r.data}))}}}}

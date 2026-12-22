@@ -98,9 +98,9 @@ async function submit(f){
 document.addEventListener('submit',e=>{const f=e.target.closest('form.join');if(f){e.preventDefault();e.stopImmediatePropagation();submit(f)}},true);
 
 /* ---------- admin ---------- */
-const TABS=[['overview','Overview'],['applications','Applications',['applications.view','applications.manage']],['members','Members',['members.view','members.manage']],['messages','Messages',['messages.view','messages.manage']],['form','Application form',['form.edit']],['content','Site content',['content.edit']],['team','Users',['users.manage']],['roles','Roles',['roles.manage']],['account','My account']];
+const TABS=[['overview','Overview'],['applications','Applications',['applications.view','applications.manage']],['members','Members',['members.view','members.manage']],['messages','Messages',['messages.view','messages.manage']],['form','Application form',['form.edit']],['content','Site content',['content.edit']],['studio','Studio',['studio.use']],['team','Users',['users.manage']],['roles','Roles',['roles.manage']],['account','My account']];
 const allowed=()=>TABS.filter(t=>(t[2]?can(...t[2]):true)&&(team||!['team','roles','account'].includes(t[0])));
-const PERMS=[['applications.view','See applications'],['applications.manage','Accept, decline and delete applications'],['members.view','See members'],['members.manage','Add and remove members'],['messages.view','Read messages'],['messages.manage','Delete messages'],['form.edit','Edit and close the application form'],['content.edit','Edit the site text'],['users.manage','Add and manage users'],['roles.manage','Create and edit roles']];
+const PERMS=[['applications.view','See applications'],['applications.manage','Accept, decline and delete applications'],['members.view','See members'],['members.manage','Add and remove members'],['messages.view','Read messages'],['messages.manage','Delete messages'],['form.edit','Edit and close the application form'],['content.edit','Edit the site text'],['studio.use','Use the design studio'],['users.manage','Add and manage users'],['roles.manage','Create and edit roles']];
 let roles=[],staff=[];
 const roleOf=id=>roles.find(r=>r.id===id);
 /* mirrors the database rule, so people only see what they can actually change */
@@ -131,6 +131,16 @@ function paint(){
   if(!host?.isConnected)return;
   $$('[data-tab]',host).forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
   $('#adminBody',host).innerHTML=VIEW[tab]();
+  if(tab==='studio')openStudio($('#studioHost',host));
+}
+/* the studio is large, so it loads only when someone opens it */
+let studioLoad=null;
+const load1=(tag,attrs)=>new Promise((res,rej)=>{const n=Object.assign(document.createElement(tag),attrs);n.onload=res;n.onerror=rej;document.head.append(n)});
+async function openStudio(el){
+  window.THARWA_STUDIO_CONTENT=()=>texts;
+  studioLoad??=(async()=>{await load1('link',{rel:'stylesheet',href:'studio.css'});await load1('script',{src:'studio.js'});await load1('script',{src:'studio-templates.js'})})();
+  try{await studioLoad}catch{studioLoad=null;el.innerHTML='<p class="empty">The studio could not load. Refresh the page.</p>';return}
+  if(el.isConnected)window.TharwaStudioApp.mount(el,{store:db?shared:null});
 }
 const badge=s=>`<span class="badge s-${esc(String(s).toLowerCase())}">${esc(s)}</span>`;
 const rows=list=>list.map(a=>`<button type="button" class="row-item" data-open="${esc(a.id)}"><b ${get(a,'name')?'data-raw':''}>${esc(get(a,'name')||'No name')}</b><span data-raw>${esc(get(a,'major'))}</span><span>${esc(when(a.data.at))}</span>${badge(a.data.status)}</button>`).join('');
@@ -161,6 +171,7 @@ roles(){
   return `<p class="hint">People can only manage users and roles below their own level, and can only give permissions they have.</p>${roles.map(r=>card(r)).join('')}${card({id:'',name:'',rank:Math.max(1,Math.min(20,(me?.rank||100)-1)),permissions:[]},true)}`},
 account(){
   return `<form class="panel fields my-password"><h3 class="full">${esc(me?.roleName||'')}</h3><label>New password (10 or more characters)<input name="password" type="password" required minlength="10" dir="ltr" autocomplete="new-password"></label><label>Repeat new password<input name="again" type="password" required minlength="10" dir="ltr" autocomplete="new-password"></label><div class="full"><button class="btn solid" type="submit">Change my password</button></div></form>`},
+studio(){return '<div id="studioHost"><p class="empty">Loading…</p></div>'},
 form(){
   draft??=copy(form);const f=draft;
   const T=[['text','Short answer'],['email','Email'],['tel','Phone'],['long','Paragraph'],['one','Choose one'],['many','Choose several']];
