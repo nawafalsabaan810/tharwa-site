@@ -3,7 +3,8 @@
 - `site/` the pages, styles, text and images (plain HTML, CSS and JavaScript)
 - `backend.js` connects the site to Supabase
 - `build.py` builds the staging and main sites into `dist/` (`python3 -I build.py`)
-- `schema.sql`, `make-admin.sql` one-time database setup
+- `schema.sql`, `make-admin.sql`, `spam-limit.sql` one-time database setup
+- `keep_awake.py` and `.github/workflows/keep-awake.yml` stop the free databases pausing
 
 Branch `staging` updates the staging site and `main` updates the public site.
 Change `staging` first, check it, then merge into `main`.
