@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THARWA</title>
+<meta name="claude:search" content="Clickable prototype of the THARWA website, a youth-led investment and knowledge hub. Burgundy and beige matte concrete curves lit in real time, with switchable art directions and page transitions. English and Arabic, with insights, events, membership, team, contact and an admin area.">
+<link rel="icon" href="img/sym-gold.svg">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main" data-skip>Skip to content</a>
+<header class="bar" id="bar">
+  <a class="logo" href="#home" aria-label="THARWA home"><img class="full" src="img/h-rev.svg" alt="THARWA"><img class="mark" src="img/sym-gold.svg" alt=""></a>
+  <nav class="nav" aria-label="Main">
+    <span class="glide" id="glide" aria-hidden="true"></span>
+    <a href="#about">About</a><a href="#programs">What we do</a><a href="#purpose">Purpose</a><a href="#approach">Approach</a><a href="#impact">Impact</a><a href="#insights">Insights</a><a href="#events">Events</a><a class="partner-link" href="#contact">Partners</a>
+  </nav>
+  <a class="admin-link" href="#admin" id="adminLink">Admin</a>
+  <a class="join-link" href="#membership">Join</a>
+  <button class="lang" id="langBtn" type="button" data-raw>ع</button>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><b>Menu</b><i><span></span><span></span></i></button>
+  <i class="progress" id="progress" aria-hidden="true"></i>
+</header>
+<nav class="index" id="index" aria-label="Sections"></nav>
+<div class="menu" id="menu" hidden></div>
+<main id="main" tabindex="-1"></main>
+<svg class="sweep" id="sweep" aria-hidden="true"><path id="sweepLine"/><path id="sweepLeaf" d="M-7 0C-3 -5 3 -5 7 0C3 5 -3 5 -7 0Z"/></svg>
+<canvas id="curtain" aria-hidden="true"></canvas>
+<button class="studio-btn" id="studioBtn" aria-expanded="false" aria-controls="studio" aria-label="Compare directions" title="Compare directions"><i></i></button>
+<aside class="studio" id="studio" hidden aria-label="Compare directions">
+  <div class="studio-head"><h2>Compare directions</h2><button id="studioClose">Close</button></div>
+  <fieldset id="navSet"><legend>Navigation</legend></fieldset>
+  <fieldset id="artSet"><legend>Art direction</legend></fieldset>
+  <fieldset id="mtSet"><legend>Emblem metal</legend></fieldset>
+  <fieldset id="trSet"><legend>Page transition</legend></fieldset>
+  <fieldset id="spSet"><legend>Pace</legend></fieldset>
+  <button class="btn solid" id="replay" type="button">Play the transition</button>
+</aside>
+<script src="logo.js"></script>
+<script src="tex.js"></script>
+<script src="content.js"></script>
+<script src="content-ar.js"></script>
+<script src="i18n.js"></script>
+<script src="admin.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
