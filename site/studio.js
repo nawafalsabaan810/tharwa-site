@@ -78,7 +78,7 @@ function drawText(ctx,e){
 function drawImageEl(ctx,d,e){
   const r=image(srcOf(d,e.src)||'');if(!r.ok)return;
   const iw=r.el.naturalWidth||300,ih=r.el.naturalHeight||300;
-  const k=(e.fit==='cover'?Math.max:Math.min)(e.w/iw,e.h/ih),w=iw*k,h=ih*k;
+  const k=(e.fit==='cover'?Math.max:Math.min)(e.w/iw,e.h/ih),w=e.fit==='stretch'?e.w:iw*k,h=e.fit==='stretch'?e.h:ih*k;
   ctx.save();shapePath(ctx,e,e.mask||'rect');ctx.clip();
   let pic=r.el;
   if(e.tint){ // recolour a logo or icon
@@ -299,7 +299,7 @@ function props(){
   ${t==='rect'||t==='ellipse'||t==='leaf'?`<h6>Fill</h6>${swatches('fill',e.fill,true)}<h6>Outline</h6>${swatches('stroke',e.stroke)}<div class="st-two">${num('sw','Outline width',e.sw||0,1,0,60)}${t==='rect'?num('rad','Corner radius',e.rad||0,1,0,600):''}</div>${t==='leaf'?range('rad','Leaf curve',e.rad??.32,.05,.5,.01):''}`:''}
   ${t==='line'?`<h6>Colour</h6>${swatches('stroke',e.stroke)}${num('sw','Thickness',e.sw||3,1,1,60)}`:''}
   ${t==='sweep'?pickOne('scheme','Colours',e.scheme||'dark',[['dark','For dark pages'],['light','For light pages'],['gold','Gold']]):''}
-  ${t==='image'?`${pickOne('fit','Fit',e.fit||'contain',[['contain','Whole picture'],['cover','Fill the frame']])}${pickOne('mask','Shape',e.mask||'rect',[['rect','Rectangle'],['leaf','Leaf'],['ellipse','Circle']])}<h6>Recolour</h6>${swatches('tint',e.tint,true)}<button type="button" data-a="replace">Replace picture</button>`:''}
+  ${t==='image'?`${pickOne('fit','Fit',e.fit||'contain',[['contain','Whole picture'],['cover','Fill the frame'],['stretch','Stretch']])}${pickOne('mask','Shape',e.mask||'rect',[['rect','Rectangle'],['leaf','Leaf'],['ellipse','Circle']])}<h6>Recolour</h6>${swatches('tint',e.tint,true)}<button type="button" data-a="replace">Replace picture</button>`:''}
   ${range('o','Opacity',e.o??1,.05,1,.05)}
   <h6>Position</h6><div class="st-two">${num('x','X',Math.round(e.x))}${num('y','Y',Math.round(e.y))}${num('w','Width',Math.round(e.w),1,4)}${t==='text'?'':num('h','Height',Math.round(e.h),1,1)}${num('r','Angle',e.r||0,1,-360,360)}</div>
   <div class="st-row"><button type="button" data-a="center-x">Centre across</button><button type="button" data-a="center-y">Centre down</button><button type="button" data-a="front">Bring forward</button><button type="button" data-a="back">Send back</button><button type="button" data-a="dup">Duplicate</button><button type="button" data-a="lock" aria-pressed="${!!e.lock}">Lock</button><button type="button" data-a="del" class="st-danger">Delete</button></div>`;

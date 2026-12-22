@@ -121,32 +121,100 @@ function brief(lang){return()=>{
   return design(L('THARWA brief','ملف ثروة التعريفي'),1240,1754,.48,[cover,sheet(a),sheet(b),sheet(c),sheet(d)]);
 }}
 
-/* the same brief as slides, also written from the website's words */
+/* the same brief as slides, written from the website's words. Every slide has its own composition. */
 function briefDeck(lang){return()=>{
   const C=window.THARWA_STUDIO_CONTENT()[lang],ar=lang==='ar',L=(en,a)=>ar?a:en,al=ar?'right':'left';
   const height=e=>window.TharwaStudioApp.textHeight(e);
-  const X=(x,w)=>ar?1920-x-w:x; // mirror positions for Arabic
+  const W=1920,X=(x,w)=>ar?W-x-w:x; // Arabic mirrors every position
   const tx=(x,y,w,size,text,o={})=>t(X(x,w),y,w,size,text,{align:al,color:DEEP,...o}),bd=(x,y,w,size,text,o={})=>body(X(x,w),y,w,size,text,{align:al,color:DEEP,...o});
-  /* shrink a block of text until it ends above the given line */
+  const mid=(x,y,w,size,text,o={})=>t(X(x,w),y,w,size,text,{align:'center',color:DEEP,...o}),midb=(x,y,w,size,text,o={})=>body(X(x,w),y,w,size,text,{align:'center',color:DEEP,...o});
+  const rect=(x,y,w,h,fill,o={})=>box(X(x,w),y,w,h,{fill,...o}),oval=(x,y,w,h,o={})=>({t:'ellipse',x:X(x,w),y,w,h,fill:'none',stroke:GOLD,sw:2,...o});
+  const pic=(src,x,y,w,h,o={})=>img(src,X(x,w),y,w,h,o),rule=(x,y,w,o={})=>line(X(x,w),y,w,o),lf=(x,y,w,h,o={})=>leaf(X(x,w),y,w,h,o);
+  const mark=(x,y,w,o)=>pic('sym-gold.svg',x,y,w,w*1.118,o);
   const within=(e,bottom)=>{while(e.size>18&&e.y+height(e)>bottom)e.size-=1;return e};
-  const head=(title,dark)=>[tx(130,100,1500,80,title,{weight:600,color:dark?IVORY:BURG}),line(X(130,200),225,200,{sw:4}),tree(X(1710,80),80,80)];
-  const slide=(title,els,dark)=>page(dark,[...head(title,dark),...els,sweep(0,960,1920,120,dark?'dark':'light')]);
-  /* side by side leaf cards */
-  const cards=(items,y,h,size)=>{const n=items.length,gap=32,w=(1660-gap*(n-1))/n;return items.flatMap(([title,text],i)=>{
-    const x=130+i*(w+gap),name=tx(x+34,y+80,w-68,n>3?40:48,title,{weight:600,color:BURG,lh:1.1}),below=y+80+height(name)+22;
-    return[leaf(X(x,w),y,w,h,{fill:'#FFFFFF',sw:2,rad:.2}),name,within(bd(x+34,below,w-68,size,text),y+h-40)]})};
-  const pages=[
-    page(true,[sweep(0,620,1920,460,'dark'),logoH(X(130,460),130,460,true),tx(130,400,1400,130,L('THARWA in brief','ثروة باختصار'),{weight:600,color:IVORY}),bd(130,590,1000,40,C.who.tagline,{color:LGOLD,italic:!ar})]),
-    slide(L('Who we are','من نحن'),[within(tx(130,330,1560,76,C.who.statement,{lh:1.3}),800),bd(130,840,1560,36,C.who.tagline,{color:GOLD})]),
-    slide(L('Mission and vision','الرسالة والرؤية'),cards([[L('Mission','رسالتنا'),C.purpose.mission],[L('Vision','رؤيتنا'),C.purpose.vision]],320,540,44)),
-    slide(L('What we stand on','ما نقوم عليه'),cards(C.values.map(v=>[v.title,v.text]),320,540,30)),
-    slide(L('What we do','ماذا نقدّم'),cards(C.wings.map(w=>[w.title,w.summary+'\n\n'+w.items.map(i=>i.split('|')[0].trim()).join('\n')]),300,620,30)),
-    slide(L('Our approach','منهجنا'),cards(C.approach.map(v=>[v.title,v.text]),320,540,36)),
-    slide(L('What we will measure','ما سنقيسه'),[within(bd(130,270,1660,32,C.impact.intro),350),...cards(C.impact.measures.map(v=>[v.title,v.text]),380,500,34)]),
-    slide(L('Partner with us','كن شريكًا'),cards(C.partners.map(v=>[v.title,v.text]),320,540,32)),
-    page(true,[sweep(0,620,1920,460,'dark'),logoS(810,120,300,true),t(130,520,1660,100,L('Start the conversation','ابدأ الحديث معنا'),{align:'center',weight:600}),body(130,670,1660,40,'tharwahub.com',{align:'center',color:LGOLD})])
-  ];
-  return design(L('THARWA brief slides','عرض ثروة التعريفي'),1920,1080,.5,pages);
+  const track=n=>ar?{}:{caps:true,ls:n};
+  const kicker=(x,y,text,{w=900,...o}={})=>bd(x,y,w,26,text,{color:GOLD,...track(7),...o});
+  const slide=(bg,els,bgImage=null)=>({bg,bgImage,els});
+  const dark=els=>slide(BURG,els,'img/burgundy.jpg');
+
+  /* 1. the tree, far larger than the page */
+  const cover=dark([
+    mark(1175,-40,900,{o:.95}),
+    kicker(130,120,L('A student-led initiative','مبادرة طلابية'),{color:LGOLD}),
+    tx(130,420,1100,ar?190:220,L('THARWA','ثروة'),{color:IVORY,weight:500,lh:1,...track(8)}),
+    tx(130,680,900,88,L('in brief','باختصار'),{color:LGOLD,italic:!ar,lh:1}),
+    rule(130,860,120,{sw:5}),bd(130,900,900,36,C.who.tagline,{color:BEIGE})]);
+
+  /* 2. three lines that step upwards, from interest to practice */
+  const steps=ar?['من الاهتمام','إلى المعرفة','إلى التطبيق.']:['From interest','to knowledge','to practice.'];
+  const who=slide(IVORY,[
+    kicker(130,100,L('Who we are','من نحن')),
+    ...steps.map((s,i)=>tx(130+i*230,[180,370,560][i],1100,ar?130:170,s,{color:[DEEP,BURG,GOLD][i],italic:!ar&&i===2,weight:500,lh:1.05})),
+    rule(130,830,1660,{sw:1}),within(bd(130,865,1280,38,C.who.statement,{color:DEEP}),1040),
+    mark(1630,60,170)]);
+
+  /* 3. one page, two halves, a leaf across the seam */
+  const half=(x,label,text,color,head)=>[tx(x,200,640,130,label,{color:head,italic:!ar,lh:1.1}),within(bd(x,440,660,52,text,{color,lh:1.5}),900)];
+  const purpose=slide(IVORY,[
+    rect(0,0,960,1080,BURG),
+    ...half(130,L('Mission','رسالتنا'),C.purpose.mission,IVORY,LGOLD),
+    ...half(1150,L('Vision','رؤيتنا'),C.purpose.vision,DEEP,BURG),
+    lf(850,810,220,220,{fill:IVORY,stroke:GOLD,sw:4,rad:.46}),mark(905,850,110)]);
+
+  /* 4. the five columns from the website, carrying one beam */
+  const values=dark([
+    mid(130,70,1660,84,L('What we stand on','ما نقوم عليه'),{color:IVORY,weight:500}),
+    pic('beam.webp',200,210,1520,66,{fit:'stretch'}),
+    ...C.values.slice(0,5).flatMap((v,i)=>{const x=200+i*304;return[pic('column.webp',x+57,280,190,524,{fit:'stretch'}),
+      mid(x,850,304,40,v.title,{color:LGOLD,weight:600}),within(midb(x+17,915,270,28,v.text,{color:BEIGE}),1050)]}),
+    pic('step.webp',170,800,1580,36,{fit:'stretch'})]);
+
+  /* 5. four tiles of different weight */
+  const tile=(w,x,y,wd,h,fill,ink,headInk,icon,size)=>{
+    const head=tx(x+50,y+(h>500?210:150),wd-100,size,w.title,{color:headInk,weight:600,lh:1.05});
+    const items=w.items.map(i=>i.split('|')[0].trim()).join(h>500?'\n':' · ');
+    return[lf(x,y,wd,h,{fill,sw:0,rad:.16}),pic(icon,x+44,y+44,h>500?120:80,h>500?120:80),head,
+      within(bd(x+50,head.y+height(head)+20,wd-100,h>500?36:32,h>500?w.summary+'\n\n'+items:items,{color:ink,lh:1.55}),y+h-30)]};
+  const what=slide(BEIGE,[
+    tx(130,70,1200,96,L('Four ways in','أربعة مسارات'),{color:BURG,weight:500}),kicker(1310,120,L('What we do','ماذا نقدّم'),{align:ar?'left':'right',w:480}),
+    ...tile(C.wings[0],130,230,640,760,BURG,BEIGE,IVORY,'i-community-gold.svg',76),
+    ...tile(C.wings[1],800,230,480,365,IVORY,DEEP,BURG,'i-build-burgundy.svg',52),
+    ...tile(C.wings[2],1310,230,480,365,'#D9C6A0',DEEP,BURG,'i-research-burgundy.svg',52),
+    ...tile(C.wings[3],800,625,990,365,DEEP,BEIGE,IVORY,'i-knowledge-gold.svg',60)]);
+
+  /* 6. a staircase */
+  const stair=[[BEIGE,DEEP,BURG,620],['#652134',BEIGE,IVORY,460],[BURG,BEIGE,IVORY,300]];
+  const approach=slide(IVORY,[
+    kicker(130,90,L('Our approach','منهجنا')),tx(130,140,760,92,L('Three steps up','ثلاث خطوات'),{color:BURG,weight:500,lh:1.05}),
+    ...C.approach.slice(0,3).flatMap((v,i)=>{const [fill,ink,head,top]=stair[i],x=130+i*553,title=tx(x+44,top+150,465,50,v.title,{color:head,weight:600,lh:1.1});
+      return[rect(x,top,553,1080-top,fill),tx(x+44,top+20,300,110,'0'+(i+1),{color:i?LGOLD:GOLD,lh:1}),title,within(bd(x+44,title.y+height(title)+18,465,33,v.text,{color:ink}),1050)]}),
+    rect(130,618,553,6,GOLD),rect(683,458,553,6,GOLD),rect(1236,298,553,6,GOLD),mark(1610,70,150)]);
+
+  /* 7. three rings */
+  const impact=dark([
+    mid(130,80,1660,100,L('Measured from day one','القياس من اليوم الأول'),{color:IVORY,italic:!ar,weight:500}),
+    within(midb(360,230,1200,32,C.impact.intro,{color:BEIGE}),340),
+    ...C.impact.measures.slice(0,3).flatMap((m,i)=>{const x=190+i*500,title=mid(x+80,540,380,48,m.title,{color:LGOLD,weight:600,lh:1.1});
+      return[oval(x,360,540,540,{stroke:i===1?LGOLD:GOLD,sw:i===1?4:2}),title,within(midb(x+85,title.y+height(title)+20,370,31,m.text,{color:IVORY}),830)]}),
+    sweep(0,940,1920,140,'dark')]);
+
+  /* 8. four quarters around the tree */
+  const spot=[[130,150],[1090,150],[130,650],[1090,650]];
+  const partner=slide(IVORY,[
+    rect(959,130,2,820,GOLD),rect(130,539,1660,2,GOLD),
+    ...C.partners.slice(0,4).flatMap((p,i)=>{const [x,y]=spot[i],far=i%2===1,o={align:(far!==ar)?'right':'left'},title=tx(far?x+130:x,y+70,570,66,p.title,{color:BURG,weight:600,lh:1.1,...o});
+      return[title,within(bd(far?x+120:x,title.y+height(title)+16,580,38,p.text,o),y+340)]}),
+    lf(830,410,260,260,{fill:BURG,stroke:GOLD,sw:5,rad:.46}),mark(895,455,130),
+    mid(130,45,1660,30,L('Partner with us','كن شريكًا'),{color:GOLD,...track(10)}),
+    mid(130,990,1660,30,L('Four ways to take part','أربع طرق للمشاركة'),{color:BURG,italic:!ar})]);
+
+  /* 9. the sweep, at full size */
+  const end=dark([
+    sweep(0,430,1920,650,'dark'),mark(1560,80,220),
+    tx(130,120,1300,ar?120:150,L('Start the\nconversation.','ابدأ\nالحديث معنا.'),{color:IVORY,italic:!ar,weight:500,lh:1.05}),
+    bd(130,520,700,44,'tharwahub.com',{color:LGOLD,...(ar?{}:{ls:4})})]);
+
+  return design(L('THARWA brief slides','عرض ثروة التعريفي'),1920,1080,.5,[cover,who,purpose,values,what,approach,impact,partner,end]);
 }}
 
 const T=(group,name,size,make)=>({group,name,size,make});
