@@ -18,7 +18,9 @@ const DEF={en:window.THARWA_CONTENT,ar:window.THARWA_CONTENT_AR},KEY={en:'conten
 const isAr=()=>document.documentElement.lang==='ar',t=s=>window.THARWA_LANG.t(s);
 const texts={en:merge(DEF.en,ls.get(KEY.en)),ar:merge(DEF.ar,ls.get(KEY.ar))};
 let form=cleanForm(ls.get('form'));
-let db=null,user=null,downloads=null,isAdmin=true,changed=()=>{};
+let db=null,user=null,downloads=null,team=null,me=null,isAdmin=true,changed=()=>{};
+/* without a team system (preview mode) everything is open */
+const can=(...p)=>!me||me.role==='super'||p.some(x=>me.permissions.includes(x));
 
 /* storage: the artifact's shared database when it is there, otherwise this browser only */
 const local={
@@ -36,10 +38,11 @@ const shared={
 const store=()=>db?shared:local;
 const ready=(async()=>{
   if(!window.claude?.use)return;
-  const [d,u,dl]=await Promise.all(['db','user','downloads'].map(n=>window.claude.use(n).catch(()=>null)));
-  db=d;user=u;downloads=dl;
+  const [d,u,dl,tm]=await Promise.all(['db','user','downloads','team'].map(n=>window.claude.use(n).catch(()=>null)));
+  db=d;user=u;downloads=dl;team=tm;
   if(!db)return;
   isAdmin=!!(await user?.canEdit?.().catch(()=>false));
+  me=user?.access?.()||null;
   const [c,a,f]=await Promise.all(['site/content','site/content_ar','site/form'].map(p=>shared.get(p).catch(()=>null)));
   const next={en:merge(DEF.en,c),ar:merge(DEF.ar,a)},nf=cleanForm(f);
   const diff=JSON.stringify([next,nf])!==JSON.stringify([texts,form]);
@@ -95,23 +98,32 @@ async function submit(f){
 document.addEventListener('submit',e=>{const f=e.target.closest('form.join');if(f){e.preventDefault();e.stopImmediatePropagation();submit(f)}},true);
 
 /* ---------- admin ---------- */
-const TABS=[['overview','Overview'],['applications','Applications'],['members','Members'],['messages','Messages'],['form','Application form'],['content','Site content']];
+const TABS=[['overview','Overview'],['applications','Applications',['applications.view','applications.manage']],['members','Members',['members.view','members.manage']],['messages','Messages',['messages.view','messages.manage']],['form','Application form',['form.edit']],['content','Site content',['content.edit']],['team','Users',['users.manage']],['roles','Roles',['roles.manage']],['account','My account']];
+const allowed=()=>TABS.filter(t=>(t[2]?can(...t[2]):true)&&(team||!['team','roles','account'].includes(t[0])));
+const PERMS=[['applications.view','See applications'],['applications.manage','Accept, decline and delete applications'],['members.view','See members'],['members.manage','Add and remove members'],['messages.view','Read messages'],['messages.manage','Delete messages'],['form.edit','Edit and close the application form'],['content.edit','Edit the site text'],['users.manage','Add and manage users'],['roles.manage','Create and edit roles']];
+let roles=[],staff=[];
+const roleOf=id=>roles.find(r=>r.id===id);
+/* mirrors the database rule, so people only see what they can actually change */
+const reach=r=>!!r&&(!me||me.role==='super'||(r.rank<me.rank&&r.permissions.every(p=>me.permissions.includes(p))));
 const STATUS=['New','Reviewing','Accepted','Declined'];
 let tab='overview',editLang='en',msgs=[],apps=[],members=[],filter='All',query='',open=null,draft=null,host=null,armed=null;
 const get=(a,id)=>{const x=a.data.answers?.find(y=>y.id===id);return x?[].concat(x.a).join(', '):''};
 const when=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString(isAr()?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric'})};
 
-const shell=()=>`<section class="admin"><header class="admin-head"><h1>Admin</h1><p id="adminNote"></p></header><div class="admin-tabs" role="tablist">${TABS.map(t=>`<button type="button" role="tab" data-tab="${t[0]}" aria-selected="${t[0]===tab}">${t[1]}</button>`).join('')}</div><div id="adminBody"><p class="empty">Loading…</p></div></section>`;
+const shell=()=>`<section class="admin"><header class="admin-head"><h1>Admin</h1><p id="adminNote"></p></header><div class="admin-tabs" role="tablist"></div><div id="adminBody"><p class="empty">Loading…</p></div></section>`;
 async function mountAdmin(el){
   host=el;draft=null;open=null;
   await Promise.race([ready,new Promise(r=>setTimeout(r,8000))]);
   if(!el.isConnected)return;
   if(db&&!isAdmin){$('.admin-tabs',el).remove();$('#adminBody',el).innerHTML='<p class="empty">This area is for the THARWA team. Sign in with an admin account to open it.</p>';return}
   $('#adminNote',el).textContent=db?'Changes here are saved for everyone who uses this site.':'Preview mode: changes are saved in this browser only.';
+  $('.admin-tabs',el).innerHTML=allowed().map(t=>`<button type="button" role="tab" data-tab="${t[0]}">${t[1]}</button>`).join('');
+  if(!allowed().some(t=>t[0]===tab))tab='overview';
   await load();paint();
 }
 async function load(){
-  try{let boxes;[apps,members,boxes]=await Promise.all([store().list('applications'),store().list('members'),store().list('messages')]);msgs=boxes.flatMap(b=>(b.data.items||[]).map((m,i)=>({box:b.id,i,...m}))).sort((a,b)=>String(b.at).localeCompare(String(a.at)));apps.sort((a,b)=>String(b.data.at).localeCompare(String(a.data.at)));members.sort((a,b)=>String(a.data.name).localeCompare(String(b.data.name)))}
+  try{if(team)[roles,staff]=await Promise.all([team.roles(),can('users.manage')?team.staff():[]]);
+  let boxes;[apps,members,boxes]=await Promise.all([['applications'],['members'],['messages']].map(([c])=>can(c+'.view',c+'.manage')?store().list(c):[]));msgs=boxes.flatMap(b=>(b.data.items||[]).map((m,i)=>({box:b.id,i,...m}))).sort((a,b)=>String(b.at).localeCompare(String(a.at)));apps.sort((a,b)=>String(b.data.at).localeCompare(String(a.data.at)));members.sort((a,b)=>String(a.data.name).localeCompare(String(b.data.name)))}
   catch(e){toast('Could not load the records.')}
 }
 function toast(m){const n=$('#adminNote');if(n){n.textContent=m;n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}}
@@ -125,18 +137,30 @@ const rows=list=>list.map(a=>`<button type="button" class="row-item" data-open="
 const VIEW={
 overview(){
   const n=s=>apps.filter(a=>a.data.status===s).length;
-  return `<div class="stats"><div><b>${apps.length}</b><span>Applications</span></div><div><b>${n('New')}</b><span>Waiting to be read</span></div><div><b>${members.length}</b><span>Members</span></div><div><b>${msgs.length}</b><span>Messages</span></div></div>
-  <div class="panel switch-row"><div><h3>Applications are ${form.open?'open':'closed'}</h3><p>${form.open?'Anyone using the site can send the form.':'The join page shows your closed message.'}</p></div><button type="button" class="switch" role="switch" aria-checked="${form.open}" data-act="toggle" aria-label="Applications open"><i></i></button></div>
-  <h3 class="sub">Latest applications</h3>${apps.length?rows(apps.slice(0,5)):'<p class="empty">No applications yet. Send one from the Join page to try it.</p>'}
-  <div class="panel switch-row design-row"><div><h3>Design options</h3><p>Switch art direction, navigation and transitions on this device.</p></div><button type="button" class="btn" data-act="design">Open</button></div>`},
+  const seeApps=can('applications.view','applications.manage');
+  const stat=(on,v,l)=>on?`<div><b>${v}</b><span>${l}</span></div>`:'';
+  return `<div class="stats">${stat(seeApps,apps.length,'Applications')}${stat(seeApps,n('New'),'Waiting to be read')}${stat(can('members.view','members.manage'),members.length,'Members')}${stat(can('messages.view','messages.manage'),msgs.length,'Messages')}</div>
+  ${can('form.edit')?`<div class="panel switch-row"><div><h3>Applications are ${form.open?'open':'closed'}</h3><p>${form.open?'Anyone using the site can send the form.':'The join page shows your closed message.'}</p></div><button type="button" class="switch" role="switch" aria-checked="${form.open}" data-act="toggle" aria-label="Applications open"><i></i></button></div>`:''}
+  ${seeApps?`<h3 class="sub">Latest applications</h3>${apps.length?rows(apps.slice(0,5)):'<p class="empty">No applications yet. Send one from the Join page to try it.</p>'}`:''}
+  <div class="panel switch-row design-row" ${can('roles.manage')?'':'hidden'}><div><h3>Design options</h3><p>Switch art direction, navigation and transitions on this device.</p></div><button type="button" class="btn" data-act="design">Open</button></div>`},
 messages(){
-  return msgs.length?msgs.map(m=>`<article class="panel msg"><header><div><h3 data-raw>${esc(m.name)}</h3><p><span data-raw dir="ltr">${esc(m.email)}</span></p></div><span class="badge">${m.kind==='event'?'Event interest':'Partnership message'}</span></header>${[m.org,m.about,m.message].filter(Boolean).map(x=>`<p data-raw dir="auto">${esc(x)}</p>`).join('')}<footer><span data-raw>${esc(when(m.at))}</span><button type="button" class="danger" data-msg="${esc(m.box)}:${m.i}">${armed===m.box+':'+m.i?'Click again to delete':'Delete'}</button></footer></article>`).join(''):'<p class="empty">No messages yet.</p>'},
+  return msgs.length?msgs.map(m=>`<article class="panel msg"><header><div><h3 data-raw>${esc(m.name)}</h3><p><span data-raw dir="ltr">${esc(m.email)}</span></p></div><span class="badge">${m.kind==='event'?'Event interest':'Partnership message'}</span></header>${[m.org,m.about,m.message].filter(Boolean).map(x=>`<p data-raw dir="auto">${esc(x)}</p>`).join('')}<footer><span data-raw>${esc(when(m.at))}</span>${can('messages.manage')?`<button type="button" class="danger" data-msg="${esc(m.box)}:${m.i}">${armed===m.box+':'+m.i?'Click again to delete':'Delete'}</button>`:''}</footer></article>`).join(''):'<p class="empty">No messages yet.</p>'},
 applications(){
-  if(open){const a=apps.find(x=>x.id===open);if(a)return `<button type="button" class="more" data-act="back">Back to all applications</button><article class="panel detail"><header><div><h2 ${get(a,'name')?'data-raw':''}>${esc(get(a,'name')||'No name')}</h2><p>${esc(when(a.data.at))}</p></div>${badge(a.data.status)}</header><dl>${(a.data.answers||[]).map(x=>`<div><dt data-raw dir="auto">${esc(x.q)}</dt><dd ${[].concat(x.a).join('')?'data-raw dir="auto"':''}>${esc([].concat(x.a).join(', ')||'No answer')}</dd></div>`).join('')}</dl><div class="actions"><button type="button" class="btn solid" data-status="Accepted">Accept as member</button><button type="button" class="btn" data-status="Reviewing">Mark reviewing</button><button type="button" class="btn" data-status="Declined">Decline</button><button type="button" class="danger" data-act="del-app">${armed==='app'?'Click again to delete':'Delete'}</button></div></article>`;open=null}
+  if(open){const a=apps.find(x=>x.id===open);if(a)return `<button type="button" class="more" data-act="back">Back to all applications</button><article class="panel detail"><header><div><h2 ${get(a,'name')?'data-raw':''}>${esc(get(a,'name')||'No name')}</h2><p>${esc(when(a.data.at))}</p></div>${badge(a.data.status)}</header><dl>${(a.data.answers||[]).map(x=>`<div><dt data-raw dir="auto">${esc(x.q)}</dt><dd ${[].concat(x.a).join('')?'data-raw dir="auto"':''}>${esc([].concat(x.a).join(', ')||'No answer')}</dd></div>`).join('')}</dl>${can('applications.manage')?`<div class="actions">${can('members.manage')?'<button type="button" class="btn solid" data-status="Accepted">Accept as member</button>':''}<button type="button" class="btn" data-status="Reviewing">Mark reviewing</button><button type="button" class="btn" data-status="Declined">Decline</button><button type="button" class="danger" data-act="del-app">${armed==='app'?'Click again to delete':'Delete'}</button></div>`:''}</article>`;open=null}
   const list=apps.filter(a=>(filter==='All'||a.data.status===filter)&&(get(a,'name')+' '+get(a,'email')+' '+get(a,'major')).toLowerCase().includes(query));
   return `<div class="tools"><div class="seg">${['All',...STATUS].map(s=>`<button type="button" data-filt="${s}" aria-pressed="${s===filter}">${s}</button>`).join('')}</div><input type="search" id="adminSearch" placeholder="Search name, email or major" aria-label="Search applications" value="${esc(query)}"><button type="button" class="btn" data-act="csv">Export CSV</button></div><div id="appRows">${list.length?rows(list):'<p class="empty">No applications here.</p>'}</div>`},
 members(){
-  return `<form class="tools add-member"><input name="name" placeholder="Name" aria-label="Name" required maxlength="120"><input name="email" type="email" placeholder="Email" aria-label="Email" maxlength="160"><input name="department" placeholder="Department" aria-label="Department" maxlength="120"><button class="btn solid" type="submit">Add member</button></form>${members.length?members.map(m=>`<div class="row-item static"><b data-raw>${esc(m.data.name)}</b><span data-raw>${esc(m.data.email)}${m.data.phone?' · '+esc(m.data.phone):''}</span><span data-raw>${esc(m.data.department)}</span><button type="button" class="danger" data-remove="${esc(m.id)}">${armed===m.id?'Click again to remove':'Remove'}</button></div>`).join(''):'<p class="empty">No members yet. Accept an application or add someone above.</p>'}`},
+  return `${can('members.manage')?`<form class="tools add-member"><input name="name" placeholder="Name" aria-label="Name" required maxlength="120"><input name="email" type="email" placeholder="Email" aria-label="Email" maxlength="160"><input name="department" placeholder="Department" aria-label="Department" maxlength="120"><button class="btn solid" type="submit">Add member</button></form>`:''}${members.length?members.map(m=>`<div class="row-item static"><b data-raw>${esc(m.data.name)}</b><span data-raw>${esc(m.data.email)}${m.data.phone?' · '+esc(m.data.phone):''}</span><span data-raw>${esc(m.data.department)}</span>${can('members.manage')?`<button type="button" class="danger" data-remove="${esc(m.id)}">${armed===m.id?'Click again to remove':'Remove'}</button>`:''}</div>`).join(''):'<p class="empty">No members yet. Accept an application or add someone above.</p>'}`},
+team(){
+  const give=roles.filter(reach);
+  const opts=sel=>give.map(r=>`<option value="${esc(r.id)}" ${r.id===sel?'selected':''}>${esc(r.name)}</option>`).join('');
+  return `<form class="panel fields add-user"><h3 class="full">Add a user</h3><label>Name<input name="name" required maxlength="80" autocomplete="off"></label><label>Email<input name="email" type="email" required dir="ltr" autocomplete="off"></label><label>Temporary password (10 or more characters)<input name="password" type="text" required minlength="10" dir="ltr" autocomplete="off"></label><label>Role<select name="role" required>${opts(give.at(-1)?.id)}</select></label><div class="full"><button class="btn solid" type="submit">Create user</button></div></form>
+  ${staff.map(s=>{const r=roleOf(s.role_id),mine=s.user_id===me?.user,edit=!mine&&reach(r);return `<div class="panel user-row" data-user="${esc(s.user_id)}"><div><h3 data-raw dir="auto">${esc(s.name||s.email)}</h3><p data-raw dir="ltr">${esc(s.email)}</p></div>${edit?`<label class="role-pick">Role<select data-role>${opts(s.role_id)}</select></label><div class="actions"><input type="text" minlength="10" dir="ltr" placeholder="New password" aria-label="New password" autocomplete="off"><button type="button" class="btn" data-act="set-password">Set password</button><button type="button" class="danger" data-drop="${esc(s.user_id)}">${armed===s.user_id?'Click again to remove':'Remove'}</button></div>`:`<span class="badge">${esc(r?.name||s.role_id)}</span>${mine?'<p class="hint">This is you.</p>':''}`}</div>`}).join('')}`},
+roles(){
+  const card=(r,isNew)=>{const edit=isNew||(r.id!=='super'&&reach(r));return `<form class="panel fields role-card" data-role-id="${esc(r.id)}"><h3 class="full">${isNew?'Build a new role':esc(r.name)}</h3><label>Role name<input name="name" value="${esc(r.name)}" required maxlength="40" ${edit?'':'disabled'}></label><label>Level (higher outranks lower)<input name="rank" type="number" min="1" max="${r.id==='super'?100:99}" value="${r.rank}" required dir="ltr" ${edit?'':'disabled'}></label><fieldset class="full perms" ${edit?'':'disabled'}><legend>Permissions</legend>${PERMS.map(p=>`<label class="check"><input type="checkbox" name="perm" value="${p[0]}" ${r.permissions.includes(p[0])?'checked':''} ${can(p[0])?'':'disabled'}> ${p[1]}</label>`).join('')}</fieldset>${edit?`<div class="full actions"><button class="btn solid" type="submit">${isNew?'Create role':'Save role'}</button>${isNew?'':`<button type="button" class="danger" data-drop-role="${esc(r.id)}">${armed==='role:'+r.id?'Click again to delete':'Delete role'}</button>`}</div>`:''}</form>`};
+  return `<p class="hint">People can only manage users and roles below their own level, and can only give permissions they have.</p>${roles.map(r=>card(r)).join('')}${card({id:'',name:'',rank:Math.max(1,Math.min(20,(me?.rank||100)-1)),permissions:[]},true)}`},
+account(){
+  return `<form class="panel fields my-password"><h3 class="full">${esc(me?.roleName||'')}</h3><label>New password (10 or more characters)<input name="password" type="password" required minlength="10" dir="ltr" autocomplete="new-password"></label><label>Repeat new password<input name="again" type="password" required minlength="10" dir="ltr" autocomplete="new-password"></label><div class="full"><button class="btn solid" type="submit">Change my password</button></div></form>`},
 form(){
   draft??=copy(form);const f=draft;
   const T=[['text','Short answer'],['email','Email'],['tel','Phone'],['long','Paragraph'],['one','Choose one'],['many','Choose several']];
@@ -159,7 +183,9 @@ content(){
 };
 const openSec=new Set();
 const at=path=>{const p=path.split('.'),k=p.pop();return[p.reduce((o,s)=>o[s],draft),k]};
-async function act(fn,ok){try{await fn();toast(ok)}catch(e){toast('That change could not be saved.')}}
+async function act(fn,ok){try{await fn();toast(ok);return true}catch(e){toast(team&&e.message&&e.message!=='request failed'?e.message:'That change could not be saved.');return false}}
+/* reload the team list after a change; a failed change keeps the screen as typed */
+async function teamAct(fn,ok,keepOnFail=true){const done=await act(async()=>{await fn()},ok);if(done){await load();repaintKeep()}else if(!keepOnFail)repaintKeep();$('#adminNote',host)?.scrollIntoView({block:'center'});return done}
 function repaintKeep(){const y=scrollY;paint();scrollTo(0,y)}
 
 document.addEventListener('click',async e=>{
@@ -176,6 +202,9 @@ document.addEventListener('click',async e=>{
   if(d.move){const i=+b.closest('[data-i]').dataset.i,j=i+ +d.move;[draft.questions[i],draft.questions[j]]=[draft.questions[j],draft.questions[i]];repaintKeep();return}
   if(d.del){const[o,k]=at(d.del);o.splice(+k,1);repaintKeep();return}
   if(d.add){const[o,k]=at(d.add),list=o[k],top=d.add.split('.')[0],base=copy(list[0]??DEF[editLang][top]?.[0]??{title:'',text:''});for(const x in base)base[x]=x==='when'?'Upcoming':x==='id'?top[0]+Date.now().toString(36):'';list.push(base);repaintKeep();return}
+  if(d.drop){if(armed!==d.drop){armed=d.drop;repaintKeep();return}armed=null;await teamAct(()=>team.remove(d.drop),'User removed.');return}
+  if(d.dropRole){const k='role:'+d.dropRole;if(armed!==k){armed=k;repaintKeep();return}armed=null;await teamAct(()=>team.deleteRole(d.dropRole),'Role deleted.');return}
+  if(d.act==='set-password'){const row=b.closest('[data-user]'),v=$('input',row).value;if(v.length<10){toast('Use a password of at least 10 characters.')}else await teamAct(()=>team.password(row.dataset.user,v),'Password changed.');$('#adminNote',host).scrollIntoView({block:'center'});return}
   switch(d.act){
     case'design':window.TharwaStudio?.();break;
     case'back':open=null;armed=null;paint();break;
@@ -203,10 +232,18 @@ document.addEventListener('input',e=>{
   if(d.k){const q=draft.questions[+t.closest('[data-i]').dataset.i];q[d.k]=d.k==='required'?t.checked:d.k==='options'||d.k==='optionsAr'?t.value.split('\n'):t.value;if(d.k==='type')repaintKeep()}
   if(d.path){const[o,k]=at(d.path);o[k]='lines'in d?t.value.split('\n').filter(x=>x.trim()):t.value}
 });
+document.addEventListener('change',e=>{
+  const sel=e.target.closest('.admin select[data-role]');if(!sel)return;
+  const s=staff.find(x=>x.user_id===sel.closest('[data-user]').dataset.user);
+  teamAct(()=>team.setRole(s,sel.value),'Role changed.',false);
+});
+document.addEventListener('submit',async e=>{const f=e.target.closest('.add-user,.role-card,.my-password');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
+  const v=Object.fromEntries(new FormData(f)),btn=$('[type=submit]',f);btn.disabled=true;
+  if(f.matches('.add-user'))await teamAct(()=>team.create(v),'User created. Send them the password privately.');
+  else if(f.matches('.role-card')){const id=f.dataset.roleId||'r'+Date.now().toString(36),permissions=$$('[name=perm]:checked',f).map(i=>i.value);await teamAct(()=>team.saveRole({id,name:v.name,rank:+v.rank,permissions}),'Role saved.')}
+  else{if(v.password!==v.again)toast('The two passwords do not match.');else if(await act(()=>team.myPassword(v.password),'Password changed.'))f.reset();$('#adminNote',host).scrollIntoView({block:'center'})}
+  btn.disabled=false},true);
 document.addEventListener('submit',async e=>{const f=e.target.closest('.add-member');if(!f)return;e.preventDefault();e.stopImmediatePropagation();const v=Object.fromEntries(new FormData(f));await act(async()=>{await store().set('members/m'+Date.now().toString(36),{...v,joined:new Date().toISOString()});await load()},'Member added.');paint()},true);
-
-// the Admin button stays only for the team
-ready.then(()=>{if(db&&!isAdmin)document.getElementById('adminLink')?.remove()});
 
 return{esc,sendMessage,get content(){return texts[isAr()?'ar':'en']},get form(){return form},joinForm,shell,mountAdmin,onChange(fn){changed=fn},ready};
 })();

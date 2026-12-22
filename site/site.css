@@ -787,3 +787,14 @@ label.skip{left:auto}
 @media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:30px}.tiles button{padding:14px 14px 16px;gap:6px}.tiles b{font-size:19px}.tiles span{font-size:14px}.tiles .ic{width:28px;height:28px}}
 
 [dir=rtl] .arches li{border-radius:64px 5px 5px 5px}
+
+/* ---------- users and roles ---------- */
+.admin .user-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center}
+.admin .user-row h3{font-size:24px}.admin .user-row p{overflow-wrap:anywhere}
+.admin .user-row .actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.admin .user-row .actions input{flex:1 1 200px;width:auto}
+.admin .role-pick{display:flex;gap:10px;align-items:center}
+.admin .perms{border:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 20px}
+.admin .perms legend{margin-bottom:6px;font-weight:600}
+.admin .role-card .actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+@media (max-width:560px){.admin .user-row{grid-template-columns:minmax(0,1fr)}}

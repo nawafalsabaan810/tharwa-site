@@ -267,7 +267,7 @@ const evList=a=>`<div class="list">${a.map(e=>`<a href="#event-${e[0]}" data-whe
 const field=(id,label,type='text',wide='')=>`<label class="field ${wide}" for="${id}"><span>${label}</span>${type==='area'?`<textarea id="${id}" name="${id}" rows="5" maxlength="3000" dir="auto" required></textarea>`:`<input id="${id}" name="${id}" type="${type}" maxlength="200" dir="${type==='email'?'ltr':'auto'}" required>`}</label>`;
 const liveForm=(kind,fields,cta,done,about='')=>`<form class="apply" novalidate data-kind="${kind}" data-done="${done}" data-about="${about}">${fields}<div class="wide row"><button class="btn solid" type="submit">${cta}</button><span class="note" role="status"></span></div></form>`;
 const nextLink=id=>{if(id==='admin')return'';const i=PAGES.findIndex(p=>p[0]===id),n=PAGES[(i+1)%(PAGES.length-1)];return `<a class="next" href="#${n[0]}"><span>Next</span><b>${n[1]}</b></a>`};
-const footer=()=>`<footer class="foot"><div><img src="img/h-rev.svg" alt="THARWA"><p>A student-led initiative. Built by the youth, for the youth.</p></div><ul>${PAGES.filter(p=>p[0]!=='admin').map(p=>`<li><a class="more" href="#${p[0]}">${p[1]}</a></li>`).join('')}</ul><small>THARWA is an educational community. It is not an investment fund, brokerage or financial adviser, and nothing here is investment advice. <a class="more" href="#admin">Team sign-in</a></small></footer>`;
+const footer=()=>`<footer class="foot"><div><img src="img/h-rev.svg" alt="THARWA"><p>A student-led initiative. Built by the youth, for the youth.</p></div><ul>${PAGES.filter(p=>p[0]!=='admin').map(p=>`<li><a class="more" href="#${p[0]}">${p[1]}</a></li>`).join('')}</ul><small>THARWA is an educational community. It is not an investment fund, brokerage or financial adviser, and nothing here is investment advice.</small></footer>`;
 const btn=(href,label,kind='',extra='')=>`<a class="btn ${kind}" href="${href}" ${extra}>${label}</a>`;
 
 const whoSec=more=>`<section class="sec who con ivory" data-chapter="about"><h2 class="small-h">Who we are</h2><p class="statement big" data-words>${words(C.who.statement)}</p><p class="engrave reveal">${C.who.tagline}</p>${more?btn('#about','More about THARWA','solid'):''}</section>`;
@@ -500,7 +500,7 @@ addEventListener('hashchange',()=>go());
 /* ---------- menu, filters, forms, studio ---------- */
 const menu=$('#menu'),burger=$('#burger');
 function closeMenu(){menu.hidden=true;burger.setAttribute('aria-expanded','false')}
-menu.innerHTML=PAGES.map((p,i)=>`<a href="#${p[0]}" style="animation-delay:${i*45}ms">${p[1]}</a>`).join('');
+menu.innerHTML=PAGES.filter(p=>p[0]!=='admin').map((p,i)=>`<a href="#${p[0]}" style="animation-delay:${i*45}ms">${p[1]}</a>`).join('');
 burger.onclick=()=>{const open=menu.hidden;menu.hidden=!open;burger.setAttribute('aria-expanded',open)};
 menu.onclick=e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')==='#'+current)closeMenu()};
 let cat='All';
