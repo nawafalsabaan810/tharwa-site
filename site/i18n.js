@@ -46,14 +46,16 @@ function walk(n,ar){
   if(n.nodeType!==1||n.matches('script,style'))return;
   attrs(n,ar);for(const c of n.childNodes)walk(c,ar);
 }
-let lang='en';try{lang=localStorage.getItem('tharwa-lang')==='ar'?'ar':'en'}catch{}
+/* Arabic is switched off for now. Set this to true to bring it back. */
+const ARABIC_ON=false;
+let lang='en';try{lang=ARABIC_ON&&localStorage.getItem('tharwa-lang')==='ar'?'ar':'en'}catch{}
 const mo=new MutationObserver(list=>{if(lang!=='ar')return;for(const m of list){if(m.type==='childList')m.addedNodes.forEach(n=>walk(n,true));else if(m.type==='characterData')text(m.target,true);else attrs(m.target,true)}mo.takeRecords()});
 function apply(l){
   lang=l;root.lang=l;root.dir=l==='ar'?'rtl':'ltr';try{localStorage.setItem('tharwa-lang',l)}catch{}
   walk(document.body,l==='ar');mo.takeRecords();
   document.title=l==='ar'?'ثروة':'THARWA';
 }
-window.THARWA_LANG={get:()=>lang,apply,t:s=>lang==='ar'?(tr(s)??s):s,refresh:()=>{walk(document.body,lang==='ar');mo.takeRecords()}};
+window.THARWA_LANG={arabic:ARABIC_ON,get:()=>lang,apply,t:s=>lang==='ar'?(tr(s)??s):s,refresh:()=>{walk(document.body,lang==='ar');mo.takeRecords()}};
 root.lang=lang;root.dir=lang==='ar'?'rtl':'ltr';
 mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
 walk(document.body,lang==='ar');

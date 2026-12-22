@@ -535,6 +535,7 @@ const studio=$('#studio'),sb=$('#studioBtn');
 window.TharwaStudio=()=>toggle(true);
 /* language */
 const langBtn=$('#langBtn');
+langBtn.hidden=!window.THARWA_LANG.arabic;
 const labelLang=()=>{const ar=root.lang==='ar';langBtn.textContent=ar?'EN':'ع';langBtn.lang=ar?'en':'ar';langBtn.setAttribute('aria-label',ar?'Switch to English':'التبديل إلى العربية')};
 langBtn.onclick=async()=>{if(busy)return;busy=true;closeMenu();main.classList.add('leaving');await wait(reduced.matches?0:220);window.THARWA_LANG.apply(root.lang==='ar'?'en':'ar');labelLang();root.classList.add('settled');render(true);await frames(2);main.classList.remove('leaving');busy=false};
 labelLang();
