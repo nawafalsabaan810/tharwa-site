@@ -23,6 +23,8 @@ for env, (url, key) in ENVS.items():
     patch(html, '<script src="admin.js">', '<script src="config.js"></script>\n<script src="backend.js"></script>\n<script src="admin.js">')
     lines = [l for l in html.read_text(encoding='utf-8').splitlines() if 'claude:search' not in l]
     html.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    if env == 'staging':   # staging previews must load its own picture
+        patch(html, 'https://tharwahub.com/', 'https://tharwa-staging.nawafalsabaan810.workers.dev/')
     admin = out / 'admin.js'
     patch(admin, "$('#adminBody',el).innerHTML='<p class=\"empty\">This area is for the THARWA team. Sign in with an admin account to open it.</p>';return}",
           "window.TharwaSignIn($('#adminBody',el));return}")
