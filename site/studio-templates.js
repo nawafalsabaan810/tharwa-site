@@ -121,12 +121,42 @@ function brief(lang){return()=>{
   return design(L('THARWA brief','ملف ثروة التعريفي'),1240,1754,.48,[cover,sheet(a),sheet(b),sheet(c),sheet(d)]);
 }}
 
+/* the same brief as slides, also written from the website's words */
+function briefDeck(lang){return()=>{
+  const C=window.THARWA_STUDIO_CONTENT()[lang],ar=lang==='ar',L=(en,a)=>ar?a:en,al=ar?'right':'left';
+  const height=e=>window.TharwaStudioApp.textHeight(e);
+  const X=(x,w)=>ar?1920-x-w:x; // mirror positions for Arabic
+  const tx=(x,y,w,size,text,o={})=>t(X(x,w),y,w,size,text,{align:al,color:DEEP,...o}),bd=(x,y,w,size,text,o={})=>body(X(x,w),y,w,size,text,{align:al,color:DEEP,...o});
+  /* shrink a block of text until it ends above the given line */
+  const within=(e,bottom)=>{while(e.size>18&&e.y+height(e)>bottom)e.size-=1;return e};
+  const head=(title,dark)=>[tx(130,100,1500,80,title,{weight:600,color:dark?IVORY:BURG}),line(X(130,200),225,200,{sw:4}),tree(X(1710,80),80,80)];
+  const slide=(title,els,dark)=>page(dark,[...head(title,dark),...els,sweep(0,960,1920,120,dark?'dark':'light')]);
+  /* side by side leaf cards */
+  const cards=(items,y,h,size)=>{const n=items.length,gap=32,w=(1660-gap*(n-1))/n;return items.flatMap(([title,text],i)=>{
+    const x=130+i*(w+gap),name=tx(x+34,y+80,w-68,n>3?40:48,title,{weight:600,color:BURG,lh:1.1}),below=y+80+height(name)+22;
+    return[leaf(X(x,w),y,w,h,{fill:'#FFFFFF',sw:2,rad:.2}),name,within(bd(x+34,below,w-68,size,text),y+h-40)]})};
+  const pages=[
+    page(true,[sweep(0,620,1920,460,'dark'),logoH(X(130,460),130,460,true),tx(130,400,1400,130,L('THARWA in brief','ثروة باختصار'),{weight:600,color:IVORY}),bd(130,590,1000,40,C.who.tagline,{color:LGOLD,italic:!ar})]),
+    slide(L('Who we are','من نحن'),[within(tx(130,330,1560,76,C.who.statement,{lh:1.3}),800),bd(130,840,1560,36,C.who.tagline,{color:GOLD})]),
+    slide(L('Mission and vision','الرسالة والرؤية'),cards([[L('Mission','رسالتنا'),C.purpose.mission],[L('Vision','رؤيتنا'),C.purpose.vision]],320,540,44)),
+    slide(L('What we stand on','ما نقوم عليه'),cards(C.values.map(v=>[v.title,v.text]),320,540,30)),
+    slide(L('What we do','ماذا نقدّم'),cards(C.wings.map(w=>[w.title,w.summary+'\n\n'+w.items.map(i=>i.split('|')[0].trim()).join('\n')]),300,620,30)),
+    slide(L('Our approach','منهجنا'),cards(C.approach.map(v=>[v.title,v.text]),320,540,36)),
+    slide(L('What we will measure','ما سنقيسه'),[within(bd(130,270,1660,32,C.impact.intro),350),...cards(C.impact.measures.map(v=>[v.title,v.text]),380,500,34)]),
+    slide(L('Partner with us','كن شريكًا'),cards(C.partners.map(v=>[v.title,v.text]),320,540,32)),
+    page(true,[sweep(0,620,1920,460,'dark'),logoS(810,120,300,true),t(130,520,1660,100,L('Start the conversation','ابدأ الحديث معنا'),{align:'center',weight:600}),body(130,670,1660,40,'tharwahub.com',{align:'center',color:LGOLD})])
+  ];
+  return design(L('THARWA brief slides','عرض ثروة التعريفي'),1920,1080,.5,pages);
+}}
+
 const T=(group,name,size,make)=>({group,name,size,make});
 window.THARWA_TEMPLATES=[
   T('Briefs and documents','THARWA brief, English','5 pages, A4',brief('en')),
   T('Briefs and documents','THARWA brief, Arabic','5 pages, A4',brief('ar')),
   T('Briefs and documents','Event brief','A4',eventBrief),
   T('Briefs and documents','Letterhead','A4',letterhead),
+  T('Presentations','THARWA brief slides, English','9 slides, 16:9',briefDeck('en')),
+  T('Presentations','THARWA brief slides, Arabic','9 slides, 16:9',briefDeck('ar')),
   T('Presentations','Presentation','8 slides, 16:9',deck),
   T('Posters','Event poster, dark','A4',poster(true)),
   T('Posters','Event poster, light','A4',poster(false)),
