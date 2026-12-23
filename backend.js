@@ -36,7 +36,7 @@ let problem=null;
 const check=async()=>{access=null;problem=null;if(await token())access=await rpc('my_access').catch(e=>{problem=e;return null});admin=!!access;return admin};
 const user={id:async()=>'u'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join(''),canEdit:check,access:()=>access};
 /* roles and team accounts: the database enforces who may do what */
-const fn=async body=>call('/functions/v1/team',{method:'POST',body,token:await token()}).catch(e=>{throw e.code===404?new Error('The team function is not set up yet.'):e});
+const fn=async body=>call('/functions/v1/team',{method:'POST',body,token:await token()}).then(r=>{if(!r?.ok)throw new Error('The team function is not set up yet.');return r}).catch(e=>{throw e.code===404?new Error('The team function is not set up yet.'):e});
 const team={
   roles:()=>rest('roles?select=*&order=rank.desc,name'),
   staff:()=>rest('staff?select=*&order=created_at'),
