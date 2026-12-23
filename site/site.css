@@ -920,17 +920,19 @@ main .hero.short .lead{margin-top:22px;font-size:clamp(19px,1.6vw,23px)}
 .spot .more-in>p{font-style:italic;font-size:20px;line-height:1.4;margin-bottom:22px;max-width:28ch;color:var(--beige)}
 .spot .more-in{transition:opacity .5s .15s}
 .spot .face:not(.front) .more-in{opacity:0;transition-delay:0s}
-.spot .face:not(.front) h3{max-width:6.2em;font-size:clamp(30px,2.8vw,36px)}
-.spot .face.at-end{align-items:flex-end;text-align:right}
-.spot .face.at-end .crest{inset-inline-end:auto;inset-inline-start:42px}
-.spot .spin-nav{gap:clamp(14px,3vw,34px)}
-.spot .tiles{display:flex;gap:clamp(14px,2.4vw,34px);margin:0;max-width:none}
-.spot .tiles button,.spot .tiles button[aria-pressed=true]{display:block;padding:12px 0 14px;border:0;border-radius:0;background:none;color:var(--ivory)}
-.spot .tiles b{font:400 11.5px/1.4 'Jost',var(--sans);letter-spacing:.24em;text-transform:uppercase;opacity:.5;transition:opacity .3s}
-.spot .tiles button:hover b,.spot .tiles button[aria-pressed=true] b{opacity:1}
-.spot .tiles i{height:1px}
-@media (max-width:900px){.spot .tiles{gap:10px}.spot .tiles b{display:none}.spot .tiles i{position:static;display:block;width:30px;height:2px;transform:none!important;animation:none!important;background:rgba(217,189,124,.3)}.spot .tiles button[aria-pressed=true] i{background:var(--gold)}.spot .tiles button{padding:16px 0}}
-@media (max-width:640px){.spot .face{--r:96px;min-height:590px;padding:54px 28px 80px}.spot .face:not(.front) h3{font-size:28px}}
+.spot .spin-nav{gap:clamp(10px,1.6vw,22px);max-width:1120px;margin-inline:auto}
+.spot .turn{flex:none}
+.spot .tiles{display:grid;flex:1;min-width:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.2vw,16px);margin:0;max-width:none}
+.spot .tiles button{align-items:center;justify-content:flex-start;gap:10px;padding:22px 10px 24px;text-align:center;border-color:rgba(217,189,124,.65);background:rgba(20,0,6,.34)}
+.spot .tiles button:hover{border-color:#ECD496;background:rgba(236,212,150,.12)}
+.spot .tiles .ic{width:38px;height:38px}
+.spot .tiles small{font:400 11px/1 'Jost',var(--sans);letter-spacing:.3em;color:#D9BD7C}
+.spot .tiles b{font:400 14px/1.45 'Jost',var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.spot .tiles button[aria-pressed=true]{background:var(--ivory);border-color:var(--ivory);color:var(--deep);box-shadow:0 18px 34px -16px rgba(236,208,140,.55)}
+.spot .tiles button[aria-pressed=true] small{color:#7A5A22}
+.spot .tiles i{height:4px}
+@media (max-width:900px){.spot .turn{display:none}.spot .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.spot .tiles button{gap:8px;padding:16px 8px 18px}.spot .tiles .ic{width:30px;height:30px}.spot .tiles b{font-size:12.5px;letter-spacing:.12em}}
+@media (max-width:640px){.spot .face{--r:96px;min-height:590px;padding:54px 28px 80px}}
 
 /* ---------- founding member card: ivory with a metal finish ---------- */
 .card-sec{grid-template-columns:minmax(0,1fr) minmax(0,470px)}
@@ -965,3 +967,16 @@ box-shadow:0 50px 70px -30px rgba(0,0,0,.75),0 2px 3px rgba(0,0,0,.35)}
 .show .art{container-type:inline-size}
 .show .art b{font-size:11.5cqw;top:44%;line-height:1.02}
 @media (max-width:360px){.covers{grid-template-columns:minmax(0,1fr)}.cover:nth-child(even){margin-top:0}.cover{width:100%;max-width:240px;margin-inline:auto}}
+
+/* waiting cards: icon, number and name, centred and easy to read */
+.spot .face{filter:brightness(.9)}
+.spot .face:not(.front):hover{filter:brightness(1.08)}
+.spot .face.front{filter:none}
+.spot .face>.ic,.spot .face>.no,.spot .face>h3{transition:opacity .4s}
+.spot .face:not(.front)>.ic,.spot .face:not(.front)>.no,.spot .face:not(.front)>h3{opacity:0}
+.spot .peek{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 calc(20px + var(--hr,0px)) 40px calc(20px + var(--hl,0px));text-align:center;opacity:1;pointer-events:none;transition:opacity .5s .2s}
+.spot .face.front .peek{opacity:0;transition-delay:0s}
+.spot .peek .ic{width:84px;height:84px;margin:0;color:#ECD496}
+.spot .peek small{font:400 14px/1 'Jost',var(--sans);letter-spacing:.34em;color:#D9BD7C}
+.spot .peek b{font:500 clamp(32px,3vw,42px)/1.1 var(--serif);color:var(--ivory)}
+.spot .spin-nav{box-sizing:border-box;padding-inline:16px}

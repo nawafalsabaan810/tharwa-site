@@ -287,15 +287,17 @@ const ICONS=['network','mentor','mic','chart'];
 /* what each activity contains, short enough to read at a glance */
 const gist=w=>{const l=w[2].map(x=>{const m=x.match(/^<b>(.*?)\.<\/b>/);return m?m[1]:x});return l.every(x=>x.length<32)?l.join(root.lang==='ar'?'، ':', '):w[1]};
 const wingsSec=()=>`<section class="sec wings-sec con burg" data-chapter="programs"><div class="head"><h2>What we do</h2><p>Four ways in.</p></div>
-<div class="spin spot" data-spin><div class="stage">${WINGS.map((w,i)=>`<article class="face" data-i="${i}">${leafArt}${crest}${ic(ICONS[i%4])}<small class="no" data-raw>0${i+1}</small><h3>${w[0]}</h3><div class="more-in"><p>${w[1]}</p><ul>${w[2].map(x=>`<li>${x}</li>`).join('')}</ul></div></article>`).join('')}</div>
-<div class="spin-nav"><button type="button" class="turn prev" data-turn="-1" aria-label="Previous"></button><div class="tiles">${WINGS.map((w,i)=>`<button type="button" data-go="${i}"><b>${w[0]}</b><i></i></button>`).join('')}</div><button type="button" class="turn next-t" data-turn="1" aria-label="Next"></button></div></div></section>`;
+<div class="spin spot" data-spin><div class="stage">${WINGS.map((w,i)=>`<article class="face" data-i="${i}">${leafArt}${crest}${ic(ICONS[i%4])}<small class="no" data-raw>0${i+1}</small><h3>${w[0]}</h3><div class="more-in"><p>${w[1]}</p><ul>${w[2].map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="peek" aria-hidden="true">${ic(ICONS[i%4])}<small data-raw>0${i+1}</small><b>${w[0]}</b></div></article>`).join('')}</div>
+<div class="spin-nav"><button type="button" class="turn prev" data-turn="-1" aria-label="Previous"></button><div class="tiles">${WINGS.map((w,i)=>`<button type="button" data-go="${i}">${ic(ICONS[i%4])}<small data-raw>0${i+1}</small><b>${w[0]}</b><i></i></button>`).join('')}</div><button type="button" class="turn next-t" data-turn="1" aria-label="Next"></button></div></div></section>`;
 /* spotlight: the chosen card stands forward, its neighbours wait at each side showing only their name */
 function turnTo(spin,n){
   const faces=$$('.face',spin),len=faces.length,at=((n%len)+len)%len,dir=root.dir==='rtl'?-1:1;spin._at=at;
   const w=faces[0].offsetWidth,room=spin.clientWidth,shift=innerWidth>760?Math.max(w*.6,Math.min(w*.93,(room-w*.8)/2)):w*.94;
   faces.forEach((c,i)=>{let o=((i-at)%len+len)%len;if(o>len/2)o-=len;const a=Math.abs(o);
     c.style.transform=`translateX(${a>1?0:o*dir*shift}px) scale(${a?a>1?.66:.8:1})`;
-    c.style.opacity=a>1?0:1;c.style.zIndex=10-a;c.classList.toggle('front',!o);c.classList.toggle('at-end',o*dir>0&&a===1);c.style.pointerEvents=a>1?'none':'';c.setAttribute('aria-hidden',!!o)});
+    c.style.opacity=a>1?0:1;
+    // how much of a waiting card the front one covers, so its name is centred in what still shows
+    const hid=a===1&&innerWidth>760?Math.max(0,w/2-(shift-w*.4))/.8:0,left=o*dir>0;c.style.setProperty('--hl',(left?hid:0)+'px');c.style.setProperty('--hr',(left?0:hid)+'px');c.style.zIndex=10-a;c.classList.toggle('front',!o);c.style.pointerEvents=a>1?'none':'';c.setAttribute('aria-hidden',!!o)});
   $$('[data-go]',spin).forEach((b,i)=>b.setAttribute('aria-pressed',i===at));
 }
 addEventListener('resize',()=>$$('[data-spin]').forEach(s=>turnTo(s,s._at||0)));
