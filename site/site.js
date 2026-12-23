@@ -131,6 +131,9 @@ void surface(){
  vec3 c=concrete(base,q,layer);float lum=dot(base,vec3(.33));
  if(layer<count){float sh=1.-smoothstep(0.,.085,over);c*=1.-sh*sh*.38;}
  if(layer>0.){float lip=1.-smoothstep(0.,.014,under);c+=lip*lip*mix(.13,.07,lum);c*=1.-smoothstep(.02,.3,under)*.1;}
+ // the ivory that runs into the section below loses its lighting near the bottom, so there is no seam
+ float meet=smoothstep(.85,.93,dot(base,vec3(.33)))*(1.-smoothstep(.015,.26,uv.y));
+ c=mix(c,vec3(.9686,.9490,.9098)+(H(gl_FragCoord.xy)-.5)*.012,meet);
  if(seal.z>0.)c=addSeal(c,gl_FragCoord.xy,clamp(intro*4.,0.,1.),clamp((intro-.12)/.88,0.,1.));
  if(abs(layer-goldAt)<.5){float g=1.-smoothstep(px*.8,px*2.6,under);c=mix(c,metalA*(1.05+.35*sin(uv.x*9.-time*.8)),g);}
  gl_FragColor=vec4(c,1.);
