@@ -268,7 +268,7 @@ const cover=(x,n)=>`<a class="cover leafy ${n%2?'light':'dark'}" href="#article-
 const artList=a=>`<div class="covers">${a.map(cover).join('')}</div>`;
 const evList=a=>`<div class="evs">${a.map((e,i)=>`<a class="leafy ${i%2?'light':''}" href="#event-${e[0]}" data-when="${e[1]}">${leafArt}${crest}<span class="lab">${e[2]}</span><h3>${e[3]}</h3><span class="when">${e[4]||''}</span></a>`).join('')}</div>`;
 const field=(id,label,type='text',wide='')=>`<label class="field ${wide}" for="${id}"><span>${label}</span>${type==='area'?`<textarea id="${id}" name="${id}" rows="5" maxlength="3000" dir="auto" required></textarea>`:`<input id="${id}" name="${id}" type="${type}" maxlength="200" dir="${type==='email'?'ltr':'auto'}" required>`}</label>`;
-const liveForm=(kind,fields,cta,done,about='')=>`<form class="apply" novalidate data-kind="${kind}" data-done="${done}" data-about="${about}">${fields}<div class="wide row"><button class="btn solid" type="submit">${cta}</button><span class="note" role="status"></span></div></form>`;
+const liveForm=(kind,fields,cta,done,about='')=>`<form class="apply" novalidate data-kind="${kind}" data-done="${done}" data-about="${about}">${fields}<p class="wide privacy">Privacy: your details go to the THARWA team and are used only to reply to you. They are stored in the European Union. To see or delete them, write to us from the Partner with us page.</p><div class="wide row"><button class="btn solid" type="submit">${cta}</button><span class="note" role="status"></span></div></form>`;
 const nextLink=id=>{if(id==='admin')return'';const i=PAGES.findIndex(p=>p[0]===id),n=PAGES[(i+1)%(PAGES.length-1)];return `<a class="next" href="#${n[0]}"><span>Next</span><b>${n[1]}</b></a>`};
 const footer=()=>`<footer class="foot"><div><img src="img/h-rev.svg" alt="THARWA"><p>A student-led initiative. Built by the youth, for the youth.</p></div><ul>${PAGES.filter(p=>p[0]!=='admin').map(p=>`<li><a class="more" href="#${p[0]}">${p[1]}</a></li>`).join('')}</ul><small>THARWA is an educational community. It is not an investment fund, brokerage or financial adviser, and nothing here is investment advice.</small></footer>`;
 const btn=(href,label,kind='',extra='')=>`<a class="btn ${kind}" href="${href}" ${extra}>${label}</a>`;
@@ -341,7 +341,7 @@ const partnerSec=()=>`<section class="sec con ivory partner" data-chapter="conta
 const VIEWS={
 home:()=>`<section class="hero emblem-hero" data-chapter="home"><div class="surface" data-seal></div><div class="hero-in"><div class="seal-slot" role="img" aria-label="THARWA emblem cast in metal"><img src="img/s-rev.svg" alt=""></div><h1>${C.hero.title}</h1><p class="lead">${C.hero.lead}</p><div class="row">${btn('#about','Discover THARWA','brass')}${btn('#membership','Become a founding member','light')}</div></div></section>`
 +whoSec(true)+wingsSec()+podSec()+purposeSec()+approachSec()+impactSec()
-+`<section class="sec con ivory" data-chapter="insights"><div class="head"><h2>Insights</h2><a class="more" href="#insights">Read all research</a></div>${artList(ARTICLES.slice(0,4))}</section>`
++(App.form.showArticles?`<section class="sec con ivory" data-chapter="insights"><div class="head"><h2>Insights</h2><a class="more" href="#insights">Read all research</a></div>${artList(ARTICLES.slice(0,4))}</section>`:'')
 +nameBand()
 +partnerSec(),
 
@@ -355,7 +355,7 @@ approach:()=>hero('Our approach','Access, focus and practice.')+approachSec(),
 impact:()=>hero('Impact','Measured, then published.')+impactSec(),
 
 insights:()=>hero('THARWA Insights','Research and perspectives, written to be checked.')
-+`<section class="sec con white"><div class="filters" role="group" aria-label="Filter by category">${['All',...CATS].map((c,i)=>`<button type="button" data-filter="${c}" aria-pressed="${!i}">${c}</button>`).join('')}<label for="q" class="skip">Search insights</label><input class="search" id="q" type="search" placeholder="Search insights"></div>${artList(ARTICLES)}<p class="note" id="none" hidden style="padding:28px 0">No articles match. Clear the search or choose All.</p></section>`,
++(!App.form.showArticles?`<section class="sec con ivory soon"><img src="img/sym-gold.svg" alt=""><p class="statement">Coming soon.</p><p class="soon-note">Our first research and market perspectives are being written.</p><div class="row">${btn('#membership','Join THARWA','solid')}</div></section>`:`<section class="sec con white"><div class="filters" role="group" aria-label="Filter by category">${['All',...CATS].map((c,i)=>`<button type="button" data-filter="${c}" aria-pressed="${!i}">${c}</button>`).join('')}<label for="q" class="skip">Search insights</label><input class="search" id="q" type="search" placeholder="Search insights"></div>${artList(ARTICLES)}<p class="note" id="none" hidden style="padding:28px 0">No articles match. Clear the search or choose All.</p></section>`),
 
 events:()=>hero('Events','Speaker sessions, panels, visits and workshops.')
 +`<section class="sec con ivory"><div class="head"><h2>The first season</h2></div>${evList(EVENTS)}<p class="note" id="noEvents" hidden></p></section>`,
@@ -368,14 +368,14 @@ admin:()=>App.shell(),
 
 team:()=>hero('The team','The people responsible for the standard.')
 +(TEAM.every(m=>!m.name||/^(To be announced|يُعلن لاحقًا)$/.test(m.name))
-?`<section class="sec con ivory soon"><img src="img/sym-gold.svg" alt=""><p class="statement">Names and portraits will be announced soon.</p><div class="row">${btn('#membership','Join THARWA','solid')}</div></section>`
+?`<section class="sec con ivory soon"><img src="img/sym-gold.svg" alt=""><p class="statement">To be announced.</p><div class="row">${btn('#membership','Join THARWA','solid')}</div></section>`
 :`<section class="sec con ivory"><ul class="team">${TEAM.map(m=>`<li class="reveal"><div class="portrait leafy">${leafArt}<img src="img/sym-gold.svg" alt=""></div><h3>${m.name}</h3><p class="lab">${m.role}</p><p>${m.bio}</p></li>`).join('')}</ul></section>`),
 
 contact:()=>hero('Partner with us','For institutions, industry professionals, mentors and collaborators.')+partnerSec()
 +`<section class="sec con white write" id="write"><div class="write-intro"><h2>Write to us</h2><p>Tell us who you are and how you would like to take part. Your message goes straight to the team.</p></div><div class="write-card">${liveForm('contact',field('name','Full name')+field('email','Email','email')+field('org','Organisation')+`<label class="field" for="about"><span>I am writing about</span><select id="about" name="about"><option>Institutional partnership</option><option>Speaking at a session</option><option>Mentorship</option><option>Membership</option><option>Something else</option></select></label>`+field('message','Message','area','wide'),'Send message','Thank you. Your message reached the team.')}</div></section>`
 };
 function detail(kind,id){
-  if(kind==='article'){const a=ARTICLES.find(x=>x[0]===id);if(!a)return null;return{section:'insights',title:a[2],html:hero(a[2],a[1])+`<article class="sec con ivory"><div class="article"><p class="standfirst">${a[3]}</p>${String(a[4]||'').split(/\n\s*\n/).map(p=>`<p>${p}</p>`).join('')}<p class="note">Draft for the team to review. Educational content only, not investment advice.</p><p><a class="more" href="#insights">Back to Insights</a></p></div></article>`}}
+  if(kind==='article'){if(!App.form.showArticles)return{section:'insights',title:'Insights',html:VIEWS.insights()};const a=ARTICLES.find(x=>x[0]===id);if(!a)return null;return{section:'insights',title:a[2],html:hero(a[2],a[1])+`<article class="sec con ivory"><div class="article"><p class="standfirst">${a[3]}</p>${String(a[4]||'').split(/\n\s*\n/).map(p=>`<p>${p}</p>`).join('')}<p class="note">Educational content only, not investment advice.</p><p><a class="more" href="#insights">Back to Insights</a></p></div></article>`}}
   if(kind==='event'){const e=EVENTS.find(x=>x[0]===id);if(!e)return null;return{section:'events',title:e[3],html:hero(e[3],'Date and venue to be confirmed.')+`<section class="sec con ivory">${e[1]==='Past'?'<p class="statement">This session has taken place.</p><p style="margin-top:24px"><a class="more" href="#events">See upcoming events</a></p>':'<h2 style="margin-bottom:36px">Register interest</h2>'+liveForm('event',field('name','Full name')+field('email','Email','email'),'Register interest','Noted. The team will send you the date and venue.',e[3])}</section>`}}
   return null;
 }

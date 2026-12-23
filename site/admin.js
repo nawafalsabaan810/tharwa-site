@@ -61,7 +61,43 @@ function field(q){
 }
 function joinForm(){
   if(!form.open)return `<div class="sheet closed"><h2 data-raw>${pick('title')}</h2><p data-raw>${pick('closed')}</p></div>`;
-  return `<form class="sheet join" novalidate><header><h2 data-raw>${pick('title')}</h2><p data-raw>${pick('intro')}</p></header>${form.questions.map(field).join('')}<div class="send"><button class="btn solid" type="submit">Submit application</button><button class="more" type="reset">Clear the form</button><p class="status" role="status"></p></div></form>`;
+  const steps=formSteps(),many=steps.length>1;
+  const bar=many?`<ol class="jbar">${steps.map((s,i)=>`<li ${i?'':'aria-current="step"'}><i></i><span>${s[0]}</span></li>`).join('')}</ol>`:'';
+  return `<form class="sheet join" novalidate><header><h2 data-raw>${pick('title')}</h2><p data-raw>${pick('intro')}</p></header>${bar}${steps.map((s,i)=>`<div class="jstep" data-step="${i}" ${i?'hidden':''}>${s[1].map(field).join('')}</div>`).join('')}<p class="privacy">${PRIVACY}</p><div class="send"><button class="btn" type="button" data-step-go="-1" hidden>Back</button>${many?'<button class="btn solid" type="button" data-step-go="1">Continue</button>':''}<button class="btn solid" type="submit" ${many?'hidden':''}>Submit application</button><button class="more" type="reset">Clear the form</button><p class="status" role="status"></p></div></form>`;
+}
+const PRIVACY='Privacy: your answers go to the THARWA team and are used to review your application. They are stored in the European Union. To see or delete them, write to us from the Partner with us page.';
+/* three short steps: contact details, then choices, then the written answers. Works with whatever questions the admin keeps. */
+function formSteps(){
+  const q=form.questions,a=q.findIndex(x=>!['text','email','tel'].includes(x.type)),b=q.findIndex(x=>x.type==='long');
+  const one=a<0?q.length:a,two=b<0?q.length:Math.max(b,one);
+  return [['About you',q.slice(0,one)],['Your interests',q.slice(one,two)],['In your words',q.slice(two)]].filter(s=>s[1].length);
+}
+const stepNow=f=>$$('.jstep',f).findIndex(x=>!x.hidden);
+function showStep(f,n){
+  const all=$$('.jstep',f),last=all.length-1;
+  all.forEach((x,i)=>x.hidden=i!==n);
+  $$('.jbar li',f).forEach((x,i)=>{x.classList.toggle('past',i<n);i===n?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current')});
+  const back=$('[data-step-go="-1"]',f),next=$('[data-step-go="1"]',f);
+  back.hidden=!n;if(next)next.hidden=n===last;$('[type=submit]',f).hidden=n!==last;
+  $('.status',f).textContent='';
+}
+/* marks what is missing among these questions, returns the first one */
+function check(f,list){
+  const answers=[];let bad=null;
+  for(const q of list){
+    const box=$(`[data-q="${CSS.escape(q.id)}"]`,f);if(!box)continue;let a,ok=true;
+    if(q.type==='one'||q.type==='many'){const v=$$('input:checked',box).map(i=>i.value);a=q.type==='one'?(v[0]||''):v;ok=!q.required||v.length>0;$('.err',box).hidden=ok}
+    else{const i=$('input,textarea',box);a=i.value.trim();ok=(!q.required||!!a)&&(!a||i.validity.valid)}
+    box.classList.toggle('bad',!ok);if(!ok)bad??=box;
+    answers.push({id:q.id,q:q.en,a});
+  }
+  return{answers,bad};
+}
+function flag(f,bad){$('.status',f).textContent='Some answers are missing or need checking.';bad.scrollIntoView({behavior:'smooth',block:'center'});$('input,textarea',bad)?.focus({preventScroll:true})}
+function step(f,by){
+  const n=stepNow(f);
+  if(by>0){const {bad}=check(f,formSteps()[n][1]);if(bad)return flag(f,bad)}
+  showStep(f,n+by);f.scrollIntoView({behavior:'smooth',block:'start'});
 }
 /* contact and event messages: one record per person, newest last */
 async function sendMessage(m){
@@ -74,16 +110,11 @@ async function sendMessage(m){
   return !!db;
 }
 async function submit(f){
-  const answers=[];let bad=null;
-  for(const q of form.questions){
-    const box=$(`[data-q="${CSS.escape(q.id)}"]`,f);if(!box)continue;let a,ok=true;
-    if(q.type==='one'||q.type==='many'){const v=$$('input:checked',box).map(i=>i.value);a=q.type==='one'?(v[0]||''):v;ok=!q.required||v.length>0;$('.err',box).hidden=ok}
-    else{const i=$('input,textarea',box);a=i.value.trim();ok=(!q.required||!!a)&&(!a||i.validity.valid)}
-    box.classList.toggle('bad',!ok);if(!ok)bad??=box;
-    answers.push({id:q.id,q:q.en,a});
-  }
+  // pressing Enter on an earlier step means "continue"
+  if(stepNow(f)<$$('.jstep',f).length-1)return step(f,1);
+  const {answers,bad}=check(f,form.questions);
   const st=$('.status',f),btn=$('[type=submit]',f);
-  if(bad){st.textContent='Some answers are missing or need checking.';bad.scrollIntoView({behavior:'smooth',block:'center'});$('input,textarea',bad)?.focus({preventScroll:true});return}
+  if(bad){showStep(f,+bad.closest('.jstep').dataset.step);return flag(f,bad)}
   btn.disabled=true;st.textContent='Sending…';
   try{
     await Promise.race([ready,new Promise(r=>setTimeout(r,6000))]);
@@ -96,6 +127,8 @@ async function submit(f){
   }catch(e){btn.disabled=false;st.textContent='Your application could not be sent. Please sign in and try again.'}
 }
 document.addEventListener('submit',e=>{const f=e.target.closest('form.join');if(f){e.preventDefault();e.stopImmediatePropagation();submit(f)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('form.join [data-step-go]');if(b)step(b.closest('form'),+b.dataset.stepGo)});
+document.addEventListener('reset',e=>{const f=e.target.closest?.('form.join');if(f&&$('[data-step-go="-1"]',f))showStep(f,0)});
 
 /* ---------- admin ---------- */
 const TABS=[['overview','Overview'],['applications','Applications',['applications.view','applications.manage']],['members','Members',['members.view','members.manage']],['messages','Messages',['messages.view','messages.manage']],['form','Application form',['form.edit']],['content','Site content',['content.edit']],['studio','Studio',['studio.use']],['team','Users',['users.manage']],['roles','Roles',['roles.manage']],['account','My account']];
@@ -151,6 +184,7 @@ overview(){
   const stat=(on,v,l)=>on?`<div><b>${v}</b><span>${l}</span></div>`:'';
   return `<div class="stats">${stat(seeApps,apps.length,'Applications')}${stat(seeApps,n('New'),'Waiting to be read')}${stat(can('members.view','members.manage'),members.length,'Members')}${stat(can('messages.view','messages.manage'),msgs.length,'Messages')}</div>
   ${can('form.edit')?`<div class="panel switch-row"><div><h3>Applications are ${form.open?'open':'closed'}</h3><p>${form.open?'Anyone using the site can send the form.':'The join page shows your closed message.'}</p></div><button type="button" class="switch" role="switch" aria-checked="${form.open}" data-act="toggle" aria-label="Applications open"><i></i></button></div>`:''}
+  ${can('form.edit')?`<div class="panel switch-row"><div><h3>Insights articles are ${form.showArticles?'showing':'hidden'}</h3><p>${form.showArticles?'Everyone can read them on the Insights page.':'The Insights page says coming soon.'}</p></div><button type="button" class="switch" role="switch" aria-checked="${!!form.showArticles}" data-act="articles" aria-label="Show Insights articles"><i></i></button></div>`:''}
   ${seeApps?`<h3 class="sub">Latest applications</h3>${apps.length?rows(apps.slice(0,5)):'<p class="empty">No applications yet. Send one from the Join page to try it.</p>'}`:''}
   <div class="panel switch-row design-row" ${can('roles.manage')?'':'hidden'}><div><h3>Design options</h3><p>Switch art direction, navigation and transitions on this device.</p></div><button type="button" class="btn" data-act="design">Open</button></div>`},
 messages(){
@@ -220,6 +254,7 @@ document.addEventListener('click',async e=>{
     case'design':window.TharwaStudio?.();break;
     case'back':open=null;armed=null;paint();break;
     case'toggle':await act(async()=>{const n={...form,open:!form.open};await store().set('site/form',n);form=n;ls.set('form',n)},form.open?'Applications closed.':'Applications opened.');paint();break;
+    case'articles':await act(async()=>{const n={...form,showArticles:!form.showArticles};await store().set('site/form',n);form=n;ls.set('form',n);changed()},form.showArticles?'Articles hidden.':'Articles are now showing.');paint();break;
     case'del-app':if(armed!=='app'){armed='app';repaintKeep();break}armed=null;await act(async()=>{await store().del('applications/'+open);open=null;await load()},'Application deleted.');paint();break;
     case'add-q':draft.questions.push({id:'q'+Date.now().toString(36),type:'text',en:'New question',ar:'',required:false,options:[]});repaintKeep();$$('.question',host).pop()?.scrollIntoView({behavior:'smooth',block:'center'});break;
     case'del-q':draft.questions.splice(+b.closest('[data-i]').dataset.i,1);repaintKeep();break;
