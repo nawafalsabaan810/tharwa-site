@@ -835,3 +835,36 @@ label.skip{left:auto}
 .evs a.light,.cover.light{box-shadow:inset 0 0 0 1px rgba(168,133,74,.45),0 30px 44px -28px rgba(43,7,16,.5)}
 .team li:nth-child(even) .portrait{box-shadow:inset 0 0 0 1px rgba(168,133,74,.45)}
 .lang[hidden]{display:none}
+
+/* ---------- polish pass ---------- */
+/* inner page openings: less empty space, title set on a gold rule */
+main .hero.short{min-height:max(460px,62svh);justify-content:center}
+main .hero.short .hero-in{padding-top:118px;padding-bottom:clamp(96px,13vh,150px)}
+main .hero.short h1::before{content:"";display:block;width:64px;height:2px;margin-bottom:28px;background:var(--gold)}
+main .hero.short .lead{margin-top:22px;font-size:clamp(19px,1.6vw,23px)}
+.grow h2.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.grow li small{font-size:15px;font-style:italic;opacity:.8}
+/* events fill the row */
+.evs{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+/* partner options as leaf cards */
+.evs.ways{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:56px}
+.evs.ways a{min-height:360px}
+.evs.ways h3{margin-top:6px}
+.evs.ways p{font-size:17px;line-height:1.5;opacity:.88}
+@media (max-width:1100px){.evs.ways{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.evs.ways{grid-template-columns:minmax(0,1fr)}.evs.ways a{min-height:300px}}
+.filters{margin-bottom:40px}
+/* three-up points get a leaf mark */
+.sec .pillars3>li{border-top:1px solid rgba(185,150,82,.55);padding-top:30px}
+.sec .pillars3 h3::before{content:"";display:block;width:26px;height:26px;margin-bottom:18px;border-radius:13px 2px 13px 2px;background:linear-gradient(135deg,#E6D3A6,#B99652)}
+/* partner form */
+.write{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(28px,6vw,96px);align-items:start}
+.write-intro h2{color:var(--burg);margin-bottom:22px}
+.write-intro p{max-width:34ch}
+.write-card{padding:clamp(24px,4vw,52px);border-radius:56px 6px 56px 6px;background:#FDFBF6;box-shadow:inset 0 0 0 1px rgba(185,150,82,.35),0 34px 50px -38px rgba(43,7,16,.55)}
+.write-card form.apply{max-width:none}
+@media (max-width:860px){.write{grid-template-columns:minmax(0,1fr)}}
+/* team, before names are announced */
+.soon .row{margin-top:40px}
+.soon{padding-block:clamp(80px,12vw,160px)!important}
+.soon img{width:132px;margin-bottom:36px}

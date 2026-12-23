@@ -336,7 +336,7 @@ function growTree(sec,still){
 }
 
 const impactSec=()=>`<section class="sec con burg impact" data-chapter="impact"><img class="ghost-tree" src="img/sym-gold.svg" alt=""><div class="head"><h2>Impact</h2><p>${C.impact.intro}</p></div><ul class="arches">${MEASURES.map((m,i)=>`<li class="reveal" style="--n:${i}"><span class="seal"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="1"/></svg>${ic(['sprout','chart','reach'][i%3])}</span><h3>${m[0]}</h3><p>${m[1]}</p><small>Measured from day one</small></li>`).join('')}</ul></section>`;
-const partnerSec=()=>`<section class="sec con ivory partner" data-chapter="contact"><div class="head"><h2>Partner with us</h2><p>Help the next generation of investors get ready.</p></div><ul class="offers">${PARTNERS.map(p=>`<li><a href="#contact"><h3>${p[0]}</h3><p>${p[1]}</p></a></li>`).join('')}</ul><div class="row">${btn('#contact','Start a conversation','solid')}${btn('#membership','Join as a student')}</div></section>`;
+const partnerSec=()=>`<section class="sec con ivory partner" data-chapter="contact"><div class="head"><h2>Partner with us</h2><p>Help the next generation of investors get ready.</p></div><div class="evs ways">${PARTNERS.map((p,i)=>`<a class="leafy ${i%2?'light':''}" href="#contact">${leafArt}${crest}<h3>${p[0]}</h3><p>${p[1]}</p></a>`).join('')}</div><div class="row">${btn('#contact','Start a conversation','solid')}${btn('#membership','Join as a student')}</div></section>`;
 
 const VIEWS={
 home:()=>`<section class="hero emblem-hero" data-chapter="home"><div class="surface" data-seal></div><div class="hero-in"><div class="seal-slot" role="img" aria-label="THARWA emblem cast in metal"><img src="img/s-rev.svg" alt=""></div><h1>${C.hero.title}</h1><p class="lead">${C.hero.lead}</p><div class="row">${btn('#about','Discover THARWA','brass')}${btn('#membership','Become a founding member','light')}</div></div></section>`
@@ -372,7 +372,7 @@ team:()=>hero('The team','The people responsible for the standard.')
 :`<section class="sec con ivory"><ul class="team">${TEAM.map(m=>`<li class="reveal"><div class="portrait leafy">${leafArt}<img src="img/sym-gold.svg" alt=""></div><h3>${m.name}</h3><p class="lab">${m.role}</p><p>${m.bio}</p></li>`).join('')}</ul></section>`),
 
 contact:()=>hero('Partner with us','For institutions, industry professionals, mentors and collaborators.')+partnerSec()
-+`<section class="sec con white" id="write">${liveForm('contact',field('name','Full name')+field('email','Email','email')+field('org','Organisation')+`<label class="field" for="about"><span>I am writing about</span><select id="about" name="about"><option>Institutional partnership</option><option>Speaking at a session</option><option>Mentorship</option><option>Membership</option><option>Something else</option></select></label>`+field('message','Message','area','wide'),'Send message','Thank you. Your message reached the team.')}</section>`
++`<section class="sec con white write" id="write"><div class="write-intro"><h2>Write to us</h2><p>Tell us who you are and how you would like to take part. Your message goes straight to the team.</p></div><div class="write-card">${liveForm('contact',field('name','Full name')+field('email','Email','email')+field('org','Organisation')+`<label class="field" for="about"><span>I am writing about</span><select id="about" name="about"><option>Institutional partnership</option><option>Speaking at a session</option><option>Mentorship</option><option>Membership</option><option>Something else</option></select></label>`+field('message','Message','area','wide'),'Send message','Thank you. Your message reached the team.')}</div></section>`
 };
 function detail(kind,id){
   if(kind==='article'){const a=ARTICLES.find(x=>x[0]===id);if(!a)return null;return{section:'insights',title:a[2],html:hero(a[2],a[1])+`<article class="sec con ivory"><div class="article"><p class="standfirst">${a[3]}</p>${String(a[4]||'').split(/\n\s*\n/).map(p=>`<p>${p}</p>`).join('')}<p class="note">Draft for the team to review. Educational content only, not investment advice.</p><p><a class="more" href="#insights">Back to Insights</a></p></div></article>`}}
@@ -391,7 +391,7 @@ function render(keep){
   root.dataset.page=v.section;
   if(v.id==='admin')App.mountAdmin($('.admin',main));
   // don't say the page title twice
-  window.THARWA_LANG.refresh();const title=$('h1',main)?.textContent;$$('.sec h2',main).forEach(h=>{if(h.textContent===title){h.classList.add('sr');h.closest('.head')?.classList.add('solo')}});
+  window.THARWA_LANG.refresh();const title=$('h1',main)?.textContent;$$('.sec h2,.grow h2',main).forEach(h=>{if(h.textContent===title){h.classList.add('sr');h.closest('.head')?.classList.add('solo')}});
   $$('.nav a').forEach(a=>a.getAttribute('href')==='#'+v.section?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   scrollTo(0,keep?y:0);
   $$('.surface',main).forEach(mountSurface);
