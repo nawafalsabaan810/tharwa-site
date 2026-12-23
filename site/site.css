@@ -953,3 +953,15 @@ box-shadow:0 50px 70px -30px rgba(0,0,0,.75),0 2px 3px rgba(0,0,0,.35)}
 @keyframes mcShine{0%,55%{background-position:120% 0}85%,100%{background-position:-20% 0}}
 @media (prefers-reduced-motion:reduce){.mcard u{animation:none}.mcard{--rx:0deg!important;--ry:0deg!important}}
 @media (max-width:860px){.card-sec{grid-template-columns:minmax(0,1fr)}.mcard{width:min(440px,100%);margin:0 auto}}
+
+/* keep everything on the spotlight cards clear of the curve */
+.spot .face{padding-top:96px}
+.spot .face:not(.front) .crest{display:none}
+.spot .face:not(.front) .leaf-art .rib{opacity:.14}
+.spot .face .crest{transition:opacity .5s}
+@media (max-width:640px){.spot .face{padding-top:70px}}
+
+/* podcast cover: title stays clear of the ribbon */
+.show .art{container-type:inline-size}
+.show .art b{font-size:11.5cqw;top:44%;line-height:1.02}
+@media (max-width:360px){.covers{grid-template-columns:minmax(0,1fr)}.cover:nth-child(even){margin-top:0}.cover{width:100%;max-width:240px;margin-inline:auto}}
