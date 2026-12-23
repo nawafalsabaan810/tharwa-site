@@ -527,7 +527,7 @@ main.addEventListener('click',e=>{
 });
 addEventListener('pointermove',e=>{const b=e.target.closest?.('.btn,.wing,.offers a');if(!b)return;const r=b.getBoundingClientRect();b.style.setProperty('--mx',(e.clientX-r.left)+'px');b.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
 main.addEventListener('input',e=>{if(e.target.id==='q')filterArticles();
-  if(e.target.id==='f-name'){const n=$('[data-card-name]',main);if(n)n.textContent=e.target.value.trim().slice(0,32)}});
+  if(e.target.id==='f-name'){const n=$('[data-card-name]',main);if(n){const v=e.target.value.trim().slice(0,32);n.textContent=v;n.style.fontSize=v.length>22?(165/v.length).toFixed(2)+'cqw':''}}});
 main.addEventListener('submit',async e=>{
   const f=e.target;if(!f.dataset.kind)return;e.preventDefault();
   const st=$('[role=status]',f),b=$('[type=submit]',f),v=Object.fromEntries(new FormData(f));
