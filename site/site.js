@@ -286,16 +286,19 @@ const ic=n=>`<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${ICON[n]}</
 const ICONS=['network','mentor','mic','chart'];
 /* what each activity contains, short enough to read at a glance */
 const gist=w=>{const l=w[2].map(x=>{const m=x.match(/^<b>(.*?)\.<\/b>/);return m?m[1]:x});return l.every(x=>x.length<32)?l.join(root.lang==='ar'?'، ':', '):w[1]};
-const wingsSec=()=>`<section class="sec wings-sec con burg" data-chapter="programs"><div class="head"><h2>What we do</h2><p>Four ways in. Tap one, or swipe the cards.</p></div>
-<div class="spin" data-spin><div class="tiles">${WINGS.map((w,i)=>`<button type="button" data-go="${i}">${ic(ICONS[i%4])}<b>${w[0]}</b><span>${gist(w)}</span><i></i></button>`).join('')}</div><div class="stage">${WINGS.map((w,i)=>`<article class="face ${i%2?'light':''}" data-i="${i}">${leafArt}${crest}<h3>${w[0]}</h3><p>${w[1]}</p><ul>${w[2].map(x=>`<li>${x}</li>`).join('')}</ul></article>`).join('')}</div>
-<div class="spin-nav"><button type="button" class="turn prev" data-turn="-1" aria-label="Previous"></button><button type="button" class="turn next-t" data-turn="1" aria-label="Next"></button></div></div></section>`;
+const wingsSec=()=>`<section class="sec wings-sec con burg" data-chapter="programs"><div class="head"><h2>What we do</h2><p>Four ways in.</p></div>
+<div class="spin spot" data-spin><div class="stage">${WINGS.map((w,i)=>`<article class="face" data-i="${i}">${leafArt}${crest}${ic(ICONS[i%4])}<small class="no" data-raw>0${i+1}</small><h3>${w[0]}</h3><div class="more-in"><p>${w[1]}</p><ul>${w[2].map(x=>`<li>${x}</li>`).join('')}</ul></div></article>`).join('')}</div>
+<div class="spin-nav"><button type="button" class="turn prev" data-turn="-1" aria-label="Previous"></button><div class="tiles">${WINGS.map((w,i)=>`<button type="button" data-go="${i}"><b>${w[0]}</b><i></i></button>`).join('')}</div><button type="button" class="turn next-t" data-turn="1" aria-label="Next"></button></div></div></section>`;
+/* spotlight: the chosen card stands forward, its neighbours wait at each side showing only their name */
 function turnTo(spin,n){
   const faces=$$('.face',spin),len=faces.length,at=((n%len)+len)%len,dir=root.dir==='rtl'?-1:1;spin._at=at;
+  const w=faces[0].offsetWidth,room=spin.clientWidth,shift=innerWidth>760?Math.max(w*.6,Math.min(w*.93,(room-w*.8)/2)):w*.94;
   faces.forEach((c,i)=>{let o=((i-at)%len+len)%len;if(o>len/2)o-=len;const a=Math.abs(o);
-    c.style.transform=`translateX(${o*dir*(a>1?0:68)}%) translateZ(${-a*230}px) rotateY(${-o*dir*(a>1?90:36)}deg)`;
-    c.style.opacity=a>1?0:1;c.style.zIndex=10-a;c.classList.toggle('front',!o);c.style.pointerEvents=a>1?'none':'';c.setAttribute('aria-hidden',!!o)});
+    c.style.transform=`translateX(${a>1?0:o*dir*shift}px) scale(${a?a>1?.66:.8:1})`;
+    c.style.opacity=a>1?0:1;c.style.zIndex=10-a;c.classList.toggle('front',!o);c.classList.toggle('at-end',o*dir>0&&a===1);c.style.pointerEvents=a>1?'none':'';c.setAttribute('aria-hidden',!!o)});
   $$('[data-go]',spin).forEach((b,i)=>b.setAttribute('aria-pressed',i===at));
 }
+addEventListener('resize',()=>$$('[data-spin]').forEach(s=>turnTo(s,s._at||0)));
 function mountSpin(spin){
   turnTo(spin,0);
   const stage=$('.stage',spin);let x0=null,moved=false;
@@ -323,7 +326,14 @@ const podSec=()=>{const sides=(C.wings[2]?.items||[]).map(x=>{const n=x.indexOf(
 /* one full-width moment: the name itself */
 const nameBand=()=>`<section class="band"><p class="band-word" lang="ar" dir="rtl" data-raw>ثروة</p><p class="band-line">Tharwa means wealth. Ours starts with what you know.</p>${btn('#membership','Become a founding member','brass')}</section>`;
 /* the supplied member card, with the applicant's name on it */
-const memberCard=()=>`<section class="sec con burg card-sec"><div><h2>Your founding member card</h2><p>Type your name in the form and see it here.</p></div><div class="mcard"><img src="img/member-card.jpg" alt=""><b data-card-name data-raw></b><span>Founding member</span></div></section>`;
+const cardArt=`<svg class="mc-art" viewBox="0 0 520 328" preserveAspectRatio="none" aria-hidden="true"><defs>
+<linearGradient id="mcGold" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8E6B2C"/><stop offset=".28" stop-color="#F7E7B4"/><stop offset=".5" stop-color="#B28E45"/><stop offset=".74" stop-color="#FFF4CC"/><stop offset="1" stop-color="#9C7A36"/></linearGradient>
+<linearGradient id="mcWine" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#33050F"/><stop offset=".45" stop-color="#5C1327"/><stop offset=".66" stop-color="#7E2A41"/><stop offset=".82" stop-color="#4B0D1C"/><stop offset="1" stop-color="#380713"/></linearGradient>
+<linearGradient id="mcRose" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#541326"/><stop offset=".55" stop-color="#8A3049"/><stop offset="1" stop-color="#5C1529"/></linearGradient>
+<linearGradient id="mcChamp" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C0A266"/><stop offset=".5" stop-color="#F3E2B4"/><stop offset=".7" stop-color="#C9AC70"/><stop offset="1" stop-color="#E9D6A2"/></linearGradient></defs>
+<path fill="url(#mcWine)" d="M0 328C250 318 400 236 520 92V328Z"/><path fill="url(#mcRose)" d="M80 328C300 310 430 254 520 158V328Z"/><path fill="url(#mcChamp)" d="M208 328C366 310 456 280 520 228V328Z"/>
+<path fill="none" stroke="url(#mcGold)" stroke-width="2.6" d="M0 328C250 318 400 236 520 92"/><path fill="none" stroke="url(#mcGold)" stroke-width="1.2" d="M208 328C366 310 456 280 520 228"/></svg>`;
+const memberCard=()=>`<section class="sec con burg card-sec"><div><h2>Your founding member card</h2><p>Type your name in the form and see it here.</p></div><div class="mcard">${cardArt}<svg class="mc-tree" viewBox="0 0 536.7216 600" aria-hidden="true">${window.THARWA_SYM.map(d=>`<path d="${d}"/>`).join('')}</svg><i class="mc-word" data-raw>THARWA</i><b data-card-name data-raw></b><span>Founding member</span><u aria-hidden="true"></u></div></section>`;
 const approachSec=()=>`<section class="grow con beige" data-chapter="approach" data-grow><div class="grow-pin"><div class="grow-copy"><h2>Our approach</h2><p class="grow-note">Three steps, and the tree grows with each one.</p><ol>${PATH.map(p=>`<li><i class="stud"></i><div><h3>${p[0]}</h3><p>${p[1]}</p><small>${p[2]}</small></div></li>`).join('')}</ol></div><div class="grow-art">${treeSvg()}</div></div></section>`;
 /* follows the scroll while the section passes by, without ever holding it */
 function growTree(sec,still){
@@ -558,3 +568,7 @@ setTimeout(()=>{const G=!reduced.matches&&prepCurtain();G&&G.ready.then(()=>pain
 document.fonts?.ready.then(()=>{glided=null;onScroll();glideTo(null)});
 (function loop(now){drawSurfaces(now||0);requestAnimationFrame(loop)})();
 })();
+/* the member card tilts a little toward the pointer and the light moves with it */
+document.addEventListener('pointermove',e=>{const c=e.target.closest?.('.mcard');if(!c||reduced.matches)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  c.style.setProperty('--ry',(x*9).toFixed(2)+'deg');c.style.setProperty('--rx',(-y*9).toFixed(2)+'deg');c.style.setProperty('--shine',(50-x*110).toFixed(0)+'%')});
+document.addEventListener('pointerout',e=>{const c=e.target.closest?.('.mcard');if(c&&!c.contains(e.relatedTarget))['--rx','--ry','--shine'].forEach(k=>c.style.removeProperty(k))});
